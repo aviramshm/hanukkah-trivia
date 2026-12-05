@@ -331,6 +331,7 @@ body.phone{background:var(--bg)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/mqtt@5.16.0/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 {
 const JOIN_BASE = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
@@ -505,30 +506,32 @@ function drawMute(){
 }
 $('muteBtn').addEventListener('click', () => { SND.mute = !SND.mute; ls.set('hk-mute', SND.mute ? '1' : '0'); drawMute(); ac(); play('pop') });
 
-/* ---------- connection (public MQTT servers, no accounts) ---------- */
+/* ---------- connection: public MQTT servers + PeerJS fallback, no accounts ---------- */
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const TOP = 'hnk-trivia-he/v1/';
+const PFX = 'hanukkah-trivia-he-2026-';
 let CONN_ERR = '';
 const rid = () => Math.random().toString(36).slice(2, 10);
-function loadMqtt(){
-  const srcs = ['https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.16.0/mqtt.min.js'];
+function loadScript(srcs, ok){
   return new Promise(res => {
-    if(window.mqtt && window.mqtt.connect) return res(true);
+    if(ok()) return res(true);
     const next = i => {
       if(i >= srcs.length) return res(false);
       const sc = document.createElement('script'); sc.src = srcs[i];
-      sc.onload = () => (window.mqtt && window.mqtt.connect) ? res(true) : next(i + 1);
+      sc.onload = () => ok() ? res(true) : next(i + 1);
       sc.onerror = () => next(i + 1);
       document.head.appendChild(sc);
     };
     next(0);
   });
 }
+const loadMqtt = () => loadScript(['https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js', 'https://unpkg.com/mqtt@5.16.0/dist/mqtt.min.js'], () => !!(window.mqtt && window.mqtt.connect));
+const loadPeer = () => loadScript(['https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'], () => !!window.Peer);
 function mconnect(url, extra){
   return new Promise((res, rej) => {
     let c;
-    try{ c = mqtt.connect(url, Object.assign({clientId:'hnk' + rid(), connectTimeout:6000, reconnectPeriod:2000, clean:true, keepalive:20}, extra || {})) }catch(e){ return rej(e) }
-    const t = setTimeout(() => { try{ c.end(true) }catch(e){} rej({type:'timeout'}) }, 7000);
+    try{ c = mqtt.connect(url, Object.assign({clientId:'hnk' + rid(), connectTimeout:5000, reconnectPeriod:2000, clean:true, keepalive:20}, extra || {})) }catch(e){ return rej(e) }
+    const t = setTimeout(() => { try{ c.end(true) }catch(e){} rej({type:'timeout'}) }, 5500);
     c.once('connect', () => { clearTimeout(t); res(c) });
   });
 }
@@ -541,10 +544,21 @@ function waitState(c, base, ms){
     setTimeout(() => { if(!done){ done = true; c.removeListener('message', h); res(null) } }, ms);
   });
 }
-async function hostRoom(code){
-  let c = null;
-  for(const url of BROKERS){ try{ c = await mconnect(url); break }catch(e){} }
-  if(!c){ CONN_ERR = 'server'; throw {type:'noserver'} }
+function openPeer(id){
+  return new Promise((res, rej) => {
+    let p; try{ p = id ? new Peer(id) : new Peer() }catch(e){ return rej(e) }
+    const t = setTimeout(() => { try{ p.destroy() }catch(e){} rej({type:'timeout'}) }, 9000);
+    p.on('open', () => { clearTimeout(t); res(p) });
+    p.on('error', e => { clearTimeout(t); rej(e) });
+  });
+}
+
+/* --- host --- */
+async function hostMqtt(code){
+  if(!await loadMqtt()) return null;
+  const all = await Promise.all(BROKERS.map(u => mconnect(u).catch(() => null)));
+  const c = all.find(Boolean); all.forEach(x => { if(x && x !== c) x.end(true) });
+  if(!c) return null;
   const base = TOP + code;
   if(await waitState(c, base, 1500)){ c.end(true); throw {type:'unavailable-id'} }
   c.unsubscribe(base + '/state');
@@ -582,36 +596,138 @@ async function hostRoom(code){
     leave: async () => { clearInterval(sweep); clear(); setTimeout(() => { try{ c.end() }catch(e){} }, 300) }
   };
 }
-async function playerRoom(code){
-  const base = TOP + code;
-  let c = null, cid = '', first = null, any = false;
-  for(const url of BROKERS){
-    cid = 'p' + rid();
-    let cl; try{ cl = await mconnect(url, {will:{topic: base + '/p/' + cid, payload:'{"gone":1}', qos:0, retain:false}}) }catch(e){ continue }
-    any = true;
-    const d = await waitState(cl, base, 3500);
-    if(d){ c = cl; first = d; break }
-    cl.end(true);
+async function hostPeer(code){
+  if(!await loadPeer()) return null;
+  let peer;
+  try{ peer = await openPeer(PFX + code) }catch(e){ if(e && e.type === 'unavailable-id') throw e; return null }
+  const conns = new Map(); let pf = null, cf = null;
+  const snap = () => [{peer:peer.id, sameTab:true, presence:{role:'host'}}, ...[...conns.values()].filter(c => c.open).map(c => ({peer:c.peer, sameTab:false, presence:c._pres || {}}))];
+  const fire = () => { if(pf) pf({peers:snap()}) };
+  peer.on('connection', c => {
+    c._pres = {};
+    c.on('open', () => { const old = conns.get(c.peer); if(old && old !== c){ try{ old.close() }catch(e){} } conns.set(c.peer, c); fire() });
+    c.on('data', m => { if(m && typeof m === 'object' && m.t === 'pres' && m.v && typeof m.v === 'object'){ c._pres = m.v; fire() } });
+    const gone = () => { if(conns.get(c.peer) === c){ conns.delete(c.peer); fire() } };
+    c.on('close', gone); c.on('error', gone);
+  });
+  peer.on('disconnected', () => { if(cf) cf(false); setTimeout(() => { if(!peer.destroyed){ try{ peer.reconnect() }catch(e){} } }, 1500) });
+  peer.on('open', () => { if(cf) cf(true) });
+  peer.on('error', () => {});
+  return {
+    presence: async () => {},
+    onPeers: fn => { pf = fn; setTimeout(fire, 0); return () => { pf = null } },
+    on: () => () => {},
+    emit: async (topic, data) => { const msg = {t:topic, data}; for(const c of conns.values()) if(c.open){ try{ c.send(msg) }catch(e){} } },
+    onConnection: fn => { cf = fn; setTimeout(() => fn(!peer.disconnected), 0); return () => { cf = null } },
+    leave: async () => { try{ peer.destroy() }catch(e){} }
+  };
+}
+async function hostRoom(code){
+  const [m, p] = await Promise.all([hostMqtt(code).catch(e => e), hostPeer(code).catch(e => e)]);
+  const ok = x => x && typeof x.emit === 'function';
+  if(ok(m) && ok(p)){
+    // both work: phones look on both, so keep both and send state through each
+    return {
+      presence: async () => {},
+      onPeers: fn => { let a = [], b = []; const go = () => fn({peers:[...a, ...b.filter(x => !x.sameTab)]}); m.onPeers(ch => { a = ch.peers; go() }); p.onPeers(ch => { b = ch.peers; go() }); return () => {} },
+      on: () => () => {},
+      emit: async (t, d) => { m.emit(t, d); p.emit(t, d) },
+      onConnection: fn => { let x = false, y = false; const go = () => fn(x || y); m.onConnection(v => { x = v; go() }); p.onConnection(v => { y = v; go() }); return () => {} },
+      leave: async () => { m.leave(); p.leave() }
+    };
   }
-  if(!c){ CONN_ERR = any ? 'notfound' : 'server'; return any ? 'notfound' : null }
+  if(ok(m) || ok(p)){ const keep = ok(m) ? m : p, drop = ok(m) ? p : m; if(ok(drop)) drop.leave(); return keep }
+  if((m && m.type === 'unavailable-id') || (p && p.type === 'unavailable-id')){ if(ok(m)) m.leave(); if(ok(p)) p.leave(); throw {type:'unavailable-id'} }
+  if(!window.mqtt && !window.Peer){ CONN_ERR = 'lib' } else CONN_ERR = 'server';
+  throw {type:'noserver'};
+}
+
+/* --- player --- */
+async function findMqtt(code, stop){
+  if(!await loadMqtt()) return null;
+  const base = TOP + code;
+  return await new Promise(res => {
+    let done = false, left = BROKERS.length;
+    const fail = () => { if(--left === 0 && !done){ done = true; res(null) } };
+    BROKERS.forEach(url => {
+      const cid = 'p' + rid();
+      mconnect(url, {will:{topic: base + '/p/' + cid, payload:'{"gone":1}', qos:0, retain:false}}).then(async c => {
+        if(done || stop.v){ c.end(true); return fail() }
+        const d = await waitState(c, base, 4000);
+        if(d && !done && !stop.v){ done = true; res({kind:'mqtt', c, cid, base, first:d}) }
+        else { c.end(true); fail() }
+      }).catch(fail);
+    });
+  });
+}
+async function findPeer(code, stop){
+  if(!await loadPeer()) return null;
+  let peer; try{ peer = await openPeer(null) }catch(e){ return null }
+  return await new Promise(res => {
+    let done = false;
+    const end = v => { if(done) return; done = true; if(!v){ try{ peer.destroy() }catch(e){} } res(v) };
+    const c = peer.connect(PFX + code, {reliable:true});
+    c.on('data', m => { if(m && typeof m === 'object' && m.t === 'state' && !stop.v) end({kind:'peer', peer, conn:c, first:m.data}) });
+    peer.on('error', e => { if(e && e.type === 'peer-unavailable') end(null) });
+    setTimeout(() => end(null), 10000);
+  });
+}
+function mqttPlayer(f){
+  const {c, cid, base, first} = f;
   let pres = {}, sf = [], cf = null, gone = false;
-  c.on('message', (t, m) => { if(t !== base + '/state') return; const d = parse(m); if(d) sf.forEach(f => f({data:d, peer:'host'})) });
+  c.on('message', (t, m) => { if(t !== base + '/state') return; const d = parse(m); if(d) sf.forEach(fn => fn({data:d, peer:'host'})) });
   const pub = () => { if(gone || !pres.role) return; try{ c.publish(base + '/p/' + cid, JSON.stringify({pres}), {qos:0}) }catch(e){} };
   const beat = setInterval(pub, 3000);
   c.on('connect', () => { if(cf) cf(true); pub() });
   c.on('offline', () => { if(cf) cf(false) });
   return {
     presence: async patch => { pres = Object.assign({}, pres, patch); for(const k in patch) if(patch[k] === null) delete pres[k]; pub() },
-    on: (t, fn) => { if(t === 'state'){ sf.push(fn); if(first){ const d = first; setTimeout(() => fn({data:d, peer:'host'}), 0) } } return () => { sf = sf.filter(x => x !== fn) } },
+    on: (t, fn) => { if(t === 'state'){ sf.push(fn); setTimeout(() => fn({data:first, peer:'host'}), 0) } return () => { sf = sf.filter(x => x !== fn) } },
     onPeers: fn => { setTimeout(() => fn({peers:[{peer:cid, sameTab:true, presence:pres}]}), 0); return () => {} },
     onConnection: fn => { cf = fn; setTimeout(() => fn(c.connected), 0); return () => { cf = null } },
     emit: async () => {},
     leave: async () => { gone = true; clearInterval(beat); try{ c.publish(base + '/p/' + cid, '{"gone":1}', {qos:0}) }catch(e){} setTimeout(() => { try{ c.end() }catch(e){} }, 300) }
   };
 }
+function peerPlayer(f, code){
+  const {peer, first} = f;
+  let conn = f.conn, pres = {}, gone = false, sf = [], cf = null;
+  const wire = c => {
+    c.on('open', () => { if(conn !== c) return; if(cf) cf(true); if(Object.keys(pres).length){ try{ c.send({t:'pres', v:pres}) }catch(e){} } });
+    c.on('data', m => { if(m && typeof m === 'object' && m.t === 'state') sf.forEach(fn => fn({data:m.data, peer:'host'})) });
+    const drop = () => { if(conn !== c) return; conn = null; if(cf) cf(false); if(!gone) setTimeout(connect, 2000) };
+    c.on('close', drop); c.on('error', drop);
+  };
+  const connect = () => { if(gone) return; const c = peer.connect(PFX + code, {reliable:true}); conn = c; wire(c) };
+  wire(conn);
+  peer.on('error', e => { if(e && e.type === 'peer-unavailable' && conn){ const c = conn; conn = null; try{ c.close() }catch(_){} if(!gone) setTimeout(connect, 2500) } });
+  peer.on('disconnected', () => { if(!gone) setTimeout(() => { try{ peer.reconnect() }catch(e){} }, 1500) });
+  return {
+    presence: async patch => {
+      pres = Object.assign({}, pres, patch); for(const k in patch) if(patch[k] === null) delete pres[k];
+      if(conn && conn.open){ try{ conn.send({t:'pres', v:pres}) }catch(e){} }
+    },
+    on: (t, fn) => { if(t === 'state'){ sf.push(fn); setTimeout(() => fn({data:first, peer:'host'}), 0) } return () => { sf = sf.filter(x => x !== fn) } },
+    onPeers: fn => { setTimeout(() => fn({peers:[{peer:peer.id, sameTab:true, presence:pres}]}), 0); return () => {} },
+    onConnection: fn => { cf = fn; setTimeout(() => fn(!!(conn && conn.open)), 0); return () => { cf = null } },
+    emit: async () => {},
+    leave: async () => { gone = true; try{ peer.destroy() }catch(e){} }
+  };
+}
+async function playerRoom(code){
+  const stop = {v:false};
+  const f = await new Promise(res => {
+    let n = 2, done = false;
+    const take = v => { if(done) return; if(v){ done = true; stop.v = true; res(v) } else if(--n === 0){ done = true; res(null) } };
+    findMqtt(code, stop).then(take, () => take(null));
+    findPeer(code, stop).then(take, () => take(null));
+  });
+  if(f) return f.kind === 'mqtt' ? mqttPlayer(f) : peerPlayer(f, code);
+  if(!window.mqtt && !window.Peer){ CONN_ERR = 'lib'; return null }
+  CONN_ERR = 'notfound'; return 'notfound';
+}
 async function enterRoom(code, role){
   CONN_ERR = '';
-  if(!await loadMqtt()){ CONN_ERR = 'lib'; return null }
   try{ return role === 'host' ? await hostRoom(code) : await playerRoom(code) }
   catch(e){ return e && e.type === 'unavailable-id' ? 'taken' : null }
 }
