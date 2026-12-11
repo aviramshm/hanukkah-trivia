@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>טריוויה של שקט</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&family=Secular+One&display=swap">
+<style>
+/* VOICE: loud, quick, family game-show — Kahoot energy, themed per topic.
+   IDEA: a game-show stage; the topic's centrepiece picture fills in as the game advances.
+   PICTURE: white question bar, timer disc, big menorah "media" box, four coloured answer tiles.
+   COLOUR and TYPE: deep night blue, gold, white + Kahoot red/blue/yellow/green; Secular One + Rubik 800.
+   LAYOUT: host = full TV stage with footer strip; phone = full-bleed buttons with a bottom name/score bar. */
+:root{color-scheme:dark;--bg:#071330;--navy:#0c1f4d;--panel:#122a63;--line:#26407f;--gold:#f3c14b;--gold2:#c38d1c;--ink:#f6f7fb;--muted:#a9b7d9;--red:#e21b3c;--blue:#1368ce;--yel:#d89e00;--grn:#26890c;--ok:#26890c;--bad:#e21b3c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#1b3a85 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.5 Rubik,"Arial Hebrew",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.disp{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:10px 18px;font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gold{background:var(--gold);color:#2a1a00;box-shadow:0 4px 0 #8a5f0c}
+.gold:active{transform:translateY(2px);box-shadow:0 2px 0 #8a5f0c}
+.dark{background:#1d1d1d;color:#fff;box-shadow:0 4px 0 #000}
+.ghost{background:rgba(255,255,255,.1);border:1px solid var(--line)}
+[hidden]{display:none!important}
+.small{font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:14px;padding:8px max(2vw,12px);justify-content:space-between}
+.top h1{font-size:clamp(20px,2.4vw,30px);color:var(--gold)}
+.top .tools{display:flex;gap:8px;align-items:center}
+.mute{display:inline-flex;align-items:center;gap:6px;font-size:15px;padding:8px 12px}
+.mute svg{width:22px;height:22px}
+body.phone .top h1{font-size:18px}
+.menorah svg{display:block;width:100%;height:auto;overflow:visible}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite alternate}
+.fl:nth-of-type(2n){animation-duration:1.3s}
+@keyframes flick{0%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.92,1.08) rotate(2deg)}100%{transform:scale(1.04,.95) rotate(-1deg)}}
+.glow{animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.55}to{opacity:.95}}
+.foot{position:fixed;inset-inline:0;bottom:0;display:flex;justify-content:space-between;align-items:center;background:#fff;color:#0c1f4d;padding:8px max(2vw,14px);font-weight:800;font-size:18px;z-index:5}
+.foot .pin{font-family:"Secular One";font-weight:400}
+</style>
+<header class="top" id="topbar">
+  <h1>טריוויה של שקט</h1>
+  <div class="tools">
+    <span id="conn" class="small" hidden></span>
+    <button class="ghost mute" id="muteBtn" type="button" aria-pressed="false"></button>
+  </div>
+</header>
+
+<style>
+.home{display:grid;gap:26px;justify-items:center;text-align:center;padding:10px 16px 40px;max-width:900px;margin:0 auto}
+.home .menorah{width:min(560px,92vw)}
+.home h2{font-size:clamp(32px,5vw,52px)}
+.home h2 b{color:var(--gold);font-weight:400}
+.home p{margin:0;color:var(--muted);max-width:56ch}
+.choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(640px,100%)}
+.choose button{padding:22px 16px;font-size:22px;display:grid;gap:4px}
+.choose button small{font-weight:400;font-size:14px;opacity:.85}
+@media(max-width:560px){.choose{grid-template-columns:1fr}}
+</style>
+<main id="v-home" class="home">
+  <div class="menorah" data-m></div>
+  <h2>מי יודע הכי הרבה על <b>שקט</b>?</h2>
+  <p>מסך אחד גדול מציג את השאלות, וכל משתתף עונה מהטלפון שלו. מהיר יותר = יותר נקודות.</p>
+  <div class="choose">
+    <button class="gold" id="goHost" type="button">פתיחת משחק<small>למחשב או לטלוויזיה</small></button>
+    <button class="ghost" id="goPlay" type="button">הצטרפות למשחק<small>מהטלפון, עם קוד</small></button>
+  </div>
+</main>
+
+<style>
+.wrap{padding:8px max(2vw,14px) 70px;max-width:1600px;margin:0 auto}
+.pinbar{display:flex;align-items:stretch;justify-content:center;gap:0;margin:0 auto;width:max-content;max-width:100%;border-radius:10px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.pinbar .how{background:#fff;color:#0c1f4d;padding:12px 22px;display:grid;align-content:center;font-weight:800;font-size:clamp(16px,1.8vw,24px);line-height:1.25}
+.pinbar .how small{font-weight:500;font-size:.7em;color:#41507a}
+.pinbar .pinbox{background:#fff;border-inline-start:2px solid #e3e7f2;color:#0c1f4d;padding:8px 26px;display:grid;align-content:center;text-align:center}
+.pinbar .pinbox span{font-weight:800;font-size:18px}
+.pinbar .code{font-family:"Secular One";font-size:clamp(56px,8vw,104px);line-height:.95;letter-spacing:.06em;direction:ltr}
+#qr{background:#fff;padding:10px;display:grid;place-items:center;border-inline-start:2px solid #e3e7f2}
+#qr img,#qr canvas{display:block;width:150px;height:150px}
+.lstage{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;margin:22px 0 14px}
+.lstage .menorah{width:min(420px,60vw);justify-self:center}
+.cnt{background:rgba(0,0,0,.35);border-radius:8px;padding:10px 18px;font-weight:800;font-size:22px;display:flex;align-items:center;gap:8px}
+.cnt svg{width:26px;height:26px}
+.start{font-size:24px;padding:14px 34px}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.chips li button{background:rgba(255,255,255,.08);color:#fff;font-family:"Secular One";font-weight:400;font-size:clamp(20px,2.2vw,28px);padding:8px 14px 6px;border-radius:10px;display:grid;justify-items:center;gap:2px;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.chips li button .avt{width:clamp(54px,5.5vw,76px);height:auto}
+.avt{display:block;width:44px;height:44px;flex:none}
+.chips li button:hover{text-decoration:line-through;background:rgba(255,255,255,.1)}
+.chips li.off button{opacity:.4}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.empty{text-align:center;background:rgba(0,0,0,.3);border-radius:8px;padding:12px 18px;width:max-content;max-width:100%;margin:0 auto;font-weight:700}
+.lopts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.lopts select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}
+.warn{background:#5a1222;border:1px solid #c23a52;border-radius:10px;padding:12px 16px;margin:14px auto 0;max-width:900px}
+@media(max-width:820px){.lstage{grid-template-columns:1fr 1fr}.lstage .menorah{grid-column:1/-1;grid-row:1}.pinbar{flex-wrap:wrap;width:100%}.pinbar>*{flex:1 1 auto}}
+</style>
+<main id="v-lobby" class="wrap" hidden>
+  <div class="pinbar">
+    <div class="how">הצטרפו מהטלפון:<small>פתחו את המשחק ובחרו "הצטרפות", או סרקו</small></div>
+    <div class="pinbox"><span>קוד משחק:</span><div class="code" id="lbCode">----</div></div>
+    <div id="qr" hidden></div>
+  </div>
+  <div class="lstage">
+    <div class="cnt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg><span id="lbCount">0</span></div>
+    <div class="menorah" data-m></div>
+    <button class="gold start" id="startBtn" type="button">התחל</button>
+  </div>
+  <p class="empty" id="lbEmpty">מחכים לשחקנים…</p>
+  <ul class="chips" id="lbPlayers"></ul>
+  <p class="small" id="lbKickHint" style="text-align:center" hidden>לחיצה על שם מוציאה את השחקן מהמשחק</p>
+  <div id="lbWarn"></div>
+  <div class="lopts">
+    <label>טיימר <select id="lbTimer"><option value="20">20 שניות</option><option value="30">30 שניות</option></select></label>
+    <button class="ghost" id="editBtn" type="button">עריכת שאלות (<span id="qCount">15</span>)</button>
+    <button class="ghost" id="leaveHost" type="button">יציאה</button>
+  </div>
+</main>
+
+<style>
+.cd{min-height:calc(100dvh - 70px);display:grid;place-content:center;justify-items:center;gap:20px;text-align:center}
+.cd h2{font-size:clamp(30px,4vw,52px)}
+.cdn{width:clamp(160px,22vw,260px);aspect-ratio:1;display:grid;place-items:center;background:var(--gold);color:#0c1f4d;font-family:"Secular One";font-size:clamp(90px,12vw,150px);border-radius:50%;animation:zoom .9s ease-out both}
+.cdn.sq{border-radius:18px;transform:rotate(45deg)}
+.cdn.sq span{transform:rotate(-45deg)}
+@keyframes zoom{from{transform:scale(.2) rotate(-90deg);opacity:0}}
+.pre{min-height:calc(100dvh - 120px);display:grid;place-content:center;justify-items:center;gap:26px;padding:0 4vw;text-align:center}
+.pre .qn{background:#fff;color:#0c1f4d;border-radius:99px;padding:6px 20px;font-weight:800;font-size:20px}
+.pre h2{font-size:clamp(34px,5vw,68px);background:#fff;color:#0c1f4d;border-radius:12px;padding:24px 30px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.prog{width:min(900px,90vw);height:14px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);width:100%;transform-origin:right}
+.prog i.run{animation:shrink linear forwards}
+@keyframes shrink{to{transform:scaleX(0)}}
+</style>
+<main id="v-cd" class="cd" hidden>
+  <h2 id="cdTitle">טריוויה של שקט</h2>
+  <div class="cdn" id="cdNum"><span>3</span></div>
+  <p class="small" id="cdSub">מתכוננים…</p>
+</main>
+<main id="v-pre" class="pre" hidden>
+  <div class="qn" id="preNum"></div>
+  <h2 id="preText"></h2>
+  <div class="prog"><i id="preBar"></i></div>
+</main>
+
+<style>
+.qtext{font-size:clamp(26px,3.4vw,46px);text-align:center;background:#fff;color:#0c1f4d;border-radius:8px;padding:16px 22px;margin:4px 0 14px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.qmid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;margin-bottom:14px;min-height:clamp(170px,30vh,320px)}
+.timer{width:clamp(90px,10vw,130px);aspect-ratio:1;border-radius:50%;background:var(--gold);color:#0c1f4d;display:grid;place-items:center;font-family:"Secular One";font-size:clamp(40px,5vw,64px);box-shadow:0 6px 0 #8a5f0c;transition:background .3s}
+.timer.hot{background:#ff6b6b;animation:beat .5s ease-in-out infinite alternate}
+@keyframes beat{to{transform:scale(1.07)}}
+.media{justify-self:center;width:min(560px,100%);height:100%;display:grid;place-items:center;background:rgba(0,0,0,.28);border-radius:12px;padding:14px}
+.media .menorah{width:min(440px,100%)}
+.stat{text-align:center;font-weight:800;font-size:18px}
+.stat b{display:block;font-family:"Secular One";font-size:clamp(44px,5vw,70px);font-weight:400;line-height:1}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;align-items:center;gap:16px;border-radius:6px;padding:14px 18px;min-height:clamp(76px,12vh,120px);font-size:clamp(20px,2.3vw,32px);font-weight:800;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.28);transition:opacity .3s}
+.tile .shp{width:clamp(32px,3.4vw,50px);height:auto;flex:none}
+.tile .tx{flex:1}
+.tile .ok{width:clamp(34px,3.4vw,46px);height:auto;flex:none}
+.tile.dim{opacity:.3}
+.c0{background:var(--red)}.c1{background:var(--blue)}.c2{background:var(--yel)}.c3{background:var(--grn)}
+.rtop{display:flex;justify-content:flex-end;margin-bottom:6px}
+.bars{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2vw,26px);height:clamp(200px,32vh,340px)}
+.bcol{display:flex;flex-direction:column;justify-content:flex-end;width:clamp(64px,10vw,140px);height:100%}
+.bcol .b{border-radius:4px 4px 0 0;transition:height .9s cubic-bezier(.2,.9,.3,1);height:0}
+.bcol .lab{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;color:#fff;font-weight:900;font-size:clamp(22px,2.4vw,32px);border-radius:0 0 4px 4px}
+.bcol .lab .shp{width:22px;height:22px}
+.bcol .lab .ok{width:24px;height:24px}
+.bcol.dim{opacity:.35}
+@media(max-width:820px){.qmid{grid-template-columns:auto auto}.qmid .media{display:none}.qmid.rev{grid-template-columns:1fr}}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}}
+</style>
+<main id="v-q" class="wrap" hidden>
+  <h2 class="qtext" id="qText"></h2>
+  <div class="qmid">
+    <div class="timer" id="qTimer">20</div>
+    <div class="media"><div class="menorah" data-m></div></div>
+    <div class="stat" id="qStat"><b id="qAns">0</b>תשובות</div>
+  </div>
+  <div class="tiles" id="qTiles"></div>
+  <div class="rtop" style="margin-top:12px"><button class="dark" id="skipBtn" type="button">דלג</button></div>
+</main>
+
+<main id="v-rev" class="wrap" hidden>
+  <h2 class="qtext" id="rText"></h2>
+  <div class="rtop"><button class="dark" id="nextBtn" type="button">הבא</button></div>
+  <div class="qmid rev" style="grid-template-columns:1fr"><div class="bars" id="rBars"></div></div>
+  <div class="tiles" id="rTiles"></div>
+</main>
+
+<style>
+.sb{max-width:1100px;margin:0 auto}
+.sbhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+.sbhead h2{background:#fff;color:#0c1f4d;border-radius:8px;padding:12px 30px;font-size:clamp(30px,4vw,48px);margin-inline:auto}
+.sbl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sbl li{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.1);border-radius:8px;padding:14px 22px;font-weight:800;font-size:clamp(22px,2.6vw,34px);animation:slide .5s cubic-bezier(.2,.9,.3,1.1) both}
+.sbl li.lead{background:#fff;color:#0c1f4d}
+.sbl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbl .sc{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sbl .up{display:inline-flex;align-items:center;gap:4px;font-size:16px;color:#7fe0a0}
+.sbl li.lead .up{color:#1b8a3b}
+.sbl .up svg{width:16px;height:16px}
+.sbl .stk{font-size:14px;background:var(--gold);color:#2a1a00;border-radius:99px;padding:2px 10px;white-space:nowrap}
+@keyframes slide{from{transform:translateX(-60px);opacity:0}}
+</style>
+<main id="v-sb" class="wrap" hidden>
+  <div class="sb">
+    <div class="sbhead"><h2>טבלת המובילים</h2></div>
+    <div class="rtop"><button class="dark" id="sbNext" type="button">הבא</button></div>
+    <ol class="sbl" id="sbList"></ol>
+  </div>
+</main>
+
+<style>
+.end{position:relative;min-height:calc(100dvh - 70px);overflow:hidden;display:grid;align-content:start;justify-items:center;gap:10px;padding:10px 16px 30px}
+.end h2{font-size:clamp(34px,5vw,60px);color:var(--gold);text-align:center;position:relative;z-index:2}
+.end .menorah{width:min(460px,76vw);position:relative;z-index:2}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,22px);width:min(860px,100%);margin-top:6px;position:relative;z-index:2;min-height:clamp(260px,40vh,380px)}
+.pod{flex:1;max-width:240px;display:grid;justify-items:center;gap:8px;text-align:center;visibility:hidden}
+.pod.show{visibility:visible}
+.pod .avt{width:clamp(70px,8vw,110px);height:auto}
+.sbl .avt{width:46px;height:46px}
+.pod .who{font-weight:900;font-size:clamp(18px,2.4vw,30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;background:#fff;color:#0c1f4d;border-radius:8px;padding:4px 14px}
+.pod .pts{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.pod .blk{width:100%;border-radius:8px 8px 0 0;display:grid;place-items:start center;padding-top:10px;font-family:"Secular One";font-size:clamp(40px,6vw,70px);color:#2a1a00}
+.pod.show .blk{animation:rise .9s cubic-bezier(.2,.9,.3,1.2) both}
+.p1 .blk{height:clamp(160px,26vh,240px);background:linear-gradient(180deg,#ffe08a,#d49a24)}
+.p2 .blk{height:clamp(120px,19vh,180px);background:linear-gradient(180deg,#f1f4fa,#a7b2c8)}
+.p3 .blk{height:clamp(90px,14vh,130px);background:linear-gradient(180deg,#f3c29b,#b8743f)}
+@keyframes rise{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+.dreidel{position:absolute;width:clamp(50px,6vw,80px);animation:fall linear infinite;pointer-events:none;z-index:1}
+.dreidel svg{width:100%;height:auto;animation:spin .5s linear infinite}
+@keyframes spin{0%{transform:rotate(-10deg) scaleX(1)}25%{transform:rotate(0) scaleX(.35)}50%{transform:rotate(10deg) scaleX(1)}75%{transform:rotate(0) scaleX(.35)}100%{transform:rotate(-10deg) scaleX(1)}}
+@keyframes fall{from{transform:translateY(-140px)}to{transform:translateY(110vh)}}
+.endbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px;position:relative;z-index:2}
+</style>
+<main id="v-end" class="end" hidden>
+  <div id="dreidels"></div>
+  <h2 id="endTitle">ומי ניצח?</h2>
+  <div class="menorah" data-m></div>
+  <div class="podium" id="podium"></div>
+  <div class="endbar"><button class="gold" id="againBtn" type="button">משחק חדש</button></div>
+</main>
+
+<div class="foot" id="hostFoot" hidden><span id="footNum"></span><span>קוד משחק: <span class="pin" id="footPin"></span></span></div>
+
+<style>
+body.phone{background:var(--bg)}
+.ph{max-width:560px;margin:0 auto;padding:6px 14px 74px;min-height:calc(100dvh - 60px);display:flex;flex-direction:column;gap:14px}
+.ph.good{background:var(--ok);max-width:none}.ph.bad{background:var(--bad);max-width:none}
+.jcard{background:#fff;color:#0c1f4d;border-radius:8px;padding:18px;display:grid;gap:12px;box-shadow:0 6px 0 rgba(0,0,0,.25);width:min(380px,100%);margin:0 auto}
+.jcard input{background:#fff;color:#0c1f4d;border:2px solid #ccd3e6;border-radius:6px;padding:12px 14px;font-size:22px;min-height:56px;font-weight:800;text-align:center}
+.jcard input.pinin{letter-spacing:.3em;font-family:"Secular One";font-size:32px;direction:ltr}
+.jcard .big{font-size:22px;min-height:56px}
+.err{color:#c0102c;min-height:1.4em;margin:0;font-weight:700;text-align:center}
+.center{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px}
+.center h2{font-size:clamp(30px,8vw,44px)}
+.center .menorah{width:min(300px,78vw)}
+.pq{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px}
+.pq .t{background:var(--gold);color:#0c1f4d;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;font-family:"Secular One";font-weight:400;font-size:24px}
+.pbtns{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:min(68dvh,560px)}
+.pbtns button{border-radius:6px;display:grid;place-items:center;box-shadow:0 7px 0 rgba(0,0,0,.3);padding:0;touch-action:manipulation}
+.pbtns button:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.pbtns .shp{width:44%;max-width:120px;height:auto}
+.bigicon{width:110px;height:110px}
+.ptsbox{background:rgba(0,0,0,.25);border-radius:8px;padding:8px 26px;font-family:"Secular One";font-size:44px;line-height:1.2}
+.streak{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0c1f4d;border-radius:99px;padding:4px 14px;font-weight:800}
+.streak svg{width:20px;height:20px}
+.behind{background:rgba(0,0,0,.3);border-radius:8px;padding:10px 18px;font-weight:700}
+.place b{font-family:"Secular One";font-weight:400;font-size:64px;color:var(--gold);display:block;line-height:1}
+.spinner{width:84px}
+.spinner svg{width:100%;animation:spin .6s linear infinite}
+.pfoot .who{display:flex;align-items:center;gap:8px}.pfoot .avt{width:34px;height:34px}
+.avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.avs button{background:#f0f3fa;border:3px solid transparent;border-radius:10px;padding:6px 2px 4px;min-height:0;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700;color:#41507a;box-shadow:none}
+.avs button .avt{width:100%;max-width:60px;height:auto}
+.avs button[aria-checked=true]{border-color:var(--blue);background:#e1ebff;color:#0c1f4d;transform:scale(1.05)}
+.jcard.wide{width:min(440px,100%)}
+.jcard .lbl{font-weight:800;font-size:20px;text-align:center}
+.meav .avt{width:140px;height:140px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.pfoot{position:fixed;inset-inline:0;bottom:0;display:flex;justify-content:space-between;align-items:center;background:#fff;color:#0c1f4d;padding:10px 16px;font-weight:800;font-size:18px;z-index:5}
+.pfoot .sc{background:#1d1d1d;color:#fff;border-radius:6px;padding:2px 12px;font-variant-numeric:tabular-nums}
+</style>
+<main id="v-phone" class="ph" hidden></main>
+
+<style>
+.ovl{position:fixed;inset:0;background:rgba(3,8,24,.9);z-index:50;overflow:auto;padding:20px max(3vw,12px)}
+.ed{max-width:960px;margin:0 auto;display:grid;gap:14px}
+.edhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:-20px;background:#071330;padding:12px 0;z-index:2}
+.edhead h2{font-size:30px;color:var(--gold)}
+.eq{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.eq .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.eq textarea,.eq input[type=text],.eq select{background:#fff;color:#0c1f4d;border:0;border-radius:8px;padding:10px;font-size:16px}
+.eq textarea{width:100%;min-height:56px;resize:vertical;font-weight:700}
+.eq .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.eq .opt{display:flex;align-items:center;gap:8px;border-radius:8px;padding:6px 8px}
+.eq .opt input[type=text]{flex:1}
+.eq .opt input[type=radio]{width:24px;height:24px;accent-color:#fff}
+.eq .opt .shp{width:22px;height:22px;flex:none}
+.eq .num{font-family:"Secular One";color:var(--gold);font-size:20px}
+.eq .del{margin-inline-start:auto;background:transparent;border:1px solid #c23a52;color:#ffb3bf}
+@media(max-width:600px){.eq .opts{grid-template-columns:1fr}}
+</style>
+<div class="ovl" id="editor" hidden role="dialog" aria-modal="true" aria-label="עריכת שאלות">
+  <div class="ed">
+    <div class="edhead">
+      <h2>עריכת שאלות</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="ghost" id="edAdd" type="button">הוספת שאלה</button>
+        <button class="ghost" id="edReset" type="button">חזרה לשאלות המקוריות</button>
+        <button class="ghost" id="edCancel" type="button">ביטול</button>
+        <button class="gold" id="edSave" type="button">שמירה</button>
+      </div>
+    </div>
+    <p class="small" style="margin:0">סמנו את התשובה הנכונה בעיגול שליד האפשרות. אפשר להשאיר אפשרויות 3–4 ריקות לשאלה עם שתי תשובות. השינויים נשמרים בדפדפן הזה.</p>
+    <p class="err" id="edErr" style="color:#ffb3bf"></p>
+    <div id="edList" class="ed"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.16.0/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+{
+const JOIN_BASE = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+const PRE_MS = 5000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('he-IL');
+const ls = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k) }catch(e){} }
+};
+
+/* ---------- theme (generated per topic) ---------- */
+const face = (x, y, k) => `<circle cx="${x-6*k}" cy="${y}" r="${2.7*k}" fill="#1b1b2f"/><circle cx="${x+6*k}" cy="${y}" r="${2.7*k}" fill="#1b1b2f"/><circle cx="${x-5.1*k}" cy="${y-1*k}" r="${.9*k}" fill="#fff"/><circle cx="${x+6.9*k}" cy="${y-1*k}" r="${.9*k}" fill="#fff"/><path d="M${x-5*k} ${y+5*k}q${5*k} ${5*k} ${10*k} 0" fill="none" stroke="#1b1b2f" stroke-width="${2*k}" stroke-linecap="round"/><circle cx="${x-10.5*k}" cy="${y+4*k}" r="${2.3*k}" fill="#ff7a93" opacity=".55"/><circle cx="${x+10.5*k}" cy="${y+4*k}" r="${2.3*k}" fill="#ff7a93" opacity=".55"/>`;
+// Theme for the trivia game: Silence and quiet.
+// face(x, y, k) is available: draws two eyes, a smile and cheeks centred at (x, y), scaled by k.
+const THEME = {
+  slug: 'quiet',
+  title: 'טריוויה של שקט',
+  subject: 'שקט',
+  endTitle: 'ששש... יש לנו מנצחים!',
+  winner: 'אלופי השקט!',
+  categories: ['צלילים ומדע','תרבות','טבע','גוף האדם','הומור','כללי'],
+  questions: [
+    {q:'באיזו יחידה מודדים עוצמת קול?', a:['וואט','הרץ','דציבל','ג׳אול'], c:2, cat:'צלילים ומדע', lvl:'קל'},
+    {q:'באיזה מקום מבקשים בדרך כלל לשמור על שקט?', a:['ספרייה','מגרש כדורגל','הופעת רוק','מסיבת יום הולדת'], c:0, cat:'כללי', lvl:'קל'},
+    {q:'איזו תנועה עושים כדי לבקש שקט בלי להגיד מילה?', a:['מנופפים לשלום','מצביעים על השעון','מוחאים כפיים','מניחים אצבע על השפתיים'], c:3, cat:'כללי', lvl:'קל'},
+    {q:'איך נקראו הסרטים הראשונים, שלא היה בהם דיבור?', a:['סרטים מצוירים','סרטים אילמים','סרטי טבע','סרטי תלת־ממד'], c:1, cat:'תרבות', lvl:'קל'},
+    {q:'באיזו שפה אנשים חירשים יכולים לשוחח בלי קול בכלל?', a:['שפת סימנים','שפת מורס','שפת תכנות','שפת הגוף בלבד'], c:0, cat:'תרבות', lvl:'קל'},
+    {q:'מה הכי בטוח יהרוס את השקט בספרייה?', a:['לדפדף בספר','ללכת על קצות האצבעות','טלפון שמצלצל בעוצמה מלאה','לחייך'], c:2, cat:'הומור', lvl:'קל'},
+    {q:'למה בחלל הריק אי אפשר לשמוע קולות?', a:['כי קר מדי','כי אין אוויר שיעביר את הקול','כי חשוך','כי הכוכבים בולעים את הקול'], c:1, cat:'צלילים ומדע', lvl:'בינוני'},
+    {q:'מה עושים בישראל כשנשמעת הצפירה ביום הזיכרון?', a:['שרים את ההמנון','מוחאים כפיים','עומדים דום בשקט','מדליקים נר'], c:2, cat:'תרבות', lvl:'בינוני'},
+    {q:'בערך כמה דציבלים יש בלחישה שקטה?', a:['0','30','80','120'], c:1, cat:'צלילים ומדע', lvl:'בינוני'},
+    {q:'איזו ציפור ציידת עפה כמעט בלי רעש, בזכות נוצות מיוחדות?', a:['תוכי','עורב','שחף','ינשוף'], c:3, cat:'טבע', lvl:'בינוני'},
+    {q:'מה רוטט בגרון כשאנחנו מדברים?', a:['מיתרי הקול','הלשון','השקדים','הוושט'], c:0, cat:'גוף האדם', lvl:'בינוני'},
+    {q:'איזה שחקן מפורסם מתקופת הסרטים האילמים הופיע עם מגבעת ומקל הליכה?', a:['אלביס פרסלי','צ׳רלי צ׳פלין','פרנק סינטרה','מייקל ג׳קסון'], c:1, cat:'תרבות', lvl:'בינוני'},
+    {q:'איך נקרא חדר שבולע כמעט כל צליל והד, ונחשב למקומות השקטים בעולם?', a:['חדר אל־הד','חדר אטום','חדר קירור','חדר חושך'], c:0, cat:'צלילים ומדע', lvl:'קשה'},
+    {q:'מאיזו עוצמה בערך חשיפה ממושכת לרעש מתחילה לפגוע בשמיעה?', a:['40 דציבל','60 דציבל','85 דציבל','150 דציבל'], c:2, cat:'גוף האדם', lvl:'קשה'},
+    {q:'ביצירה המפורסמת של המלחין ג׳ון קייג׳ הנגנים לא מנגנים בכלל. מה שמה?', a:['"השקט הגדול"','"סימפוניה לבנה"','"דקה של שקט"','"4:33"'], c:3, cat:'תרבות', lvl:'קשה'}
+  ],
+  avatars: [
+    {n:'ינשוף', b:'<path d="M14 14l6 10M50 14l-6 10" stroke="#6d4c2f" stroke-width="5" stroke-linecap="round"/><ellipse cx="32" cy="38" rx="22" ry="24" fill="#a1785a"/><ellipse cx="32" cy="44" rx="13" ry="14" fill="#e8d2b8"/><circle cx="23" cy="30" r="9" fill="#fff"/><circle cx="41" cy="30" r="9" fill="#fff"/><path d="M29 37l3 5 3-5z" fill="#f5a623"/>' + face(32,30,.85)},
+    {n:'ירח', b:'<path d="M42 6a26 26 0 1 0 16 40A22 22 0 0 1 42 6z" fill="#ffe680"/><circle cx="20" cy="22" r="3" fill="#f3d060"/><circle cx="28" cy="48" r="4" fill="#f3d060"/>' + face(26,34,.8)},
+    {n:'ספר', b:'<path d="M6 14q13-6 26 2v40q-13-8-26-2z" fill="#fff" stroke="#3949ab" stroke-width="3"/><path d="M58 14q-13-6-26 2v40q13-8 26-2z" fill="#e8eaf6" stroke="#3949ab" stroke-width="3"/><path d="M12 24h12M12 30h12M40 24h12M40 30h12" stroke="#9fa8da" stroke-width="2"/>' + face(32,42,.7)},
+    {n:'חתול ישנוני', b:'<path d="M12 28L14 8l14 12zM52 28L50 8 36 20z" fill="#9e9e9e"/><circle cx="32" cy="36" r="23" fill="#bdbdbd"/><path d="M24 34q-4 3-8 0M48 34q-4 3-8 0" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M29 40l3 3 3-3z" fill="#e57373"/><path d="M28 46q4 3 8 0" stroke="#333" stroke-width="2" fill="none"/><text x="50" y="14" font-size="12" font-weight="bold" fill="#5c6bc0">Z</text>'},
+    {n:'דג', b:'<path d="M6 32q14-20 36-16l14-10v52l-14-10Q20 52 6 32z" fill="#4db6ac"/><path d="M42 16l14-10v52l-14-10z" fill="#26a69a"/><circle cx="14" cy="18" r="3" fill="none" stroke="#b2dfdb" stroke-width="1.5"/><circle cx="8" cy="10" r="2" fill="none" stroke="#b2dfdb" stroke-width="1.5"/>' + face(26,30,.8)},
+    {n:'נוצה', b:'<path d="M50 6C30 8 12 26 12 52l4 6c4-26 18-40 38-48z" fill="#ce93d8"/><path d="M14 56C22 36 34 20 50 8" stroke="#8e24aa" stroke-width="2.5" fill="none"/>' + face(30,30,.7)},
+    {n:'שבלול', b:'<ellipse cx="34" cy="54" rx="28" ry="7" fill="#c5e1a5"/><circle cx="36" cy="34" r="18" fill="#ffb74d"/><path d="M36 34m-10 0a10 10 0 1 1 10 10" stroke="#e65100" stroke-width="3" fill="none"/><path d="M10 54q-2-16 8-20M10 28l-2-8M16 28l2-9" stroke="#8bc34a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="8" cy="20" r="2.5" fill="#558b2f"/><circle cx="18" cy="19" r="2.5" fill="#558b2f"/>' + face(14,40,.5)},
+    {n:'כוכב', b:'<path d="M32 3l8 18 19 2-14 13 4 19-17-10-17 10 4-19L5 23l19-2z" fill="#90caf9" stroke="#42a5f5" stroke-width="2" stroke-linejoin="round"/>' + face(32,32,.75)}
+  ],
+  // k = progress 0..8: a loud speaker quiets down. Sound waves disappear one by one; the night sky, moon and stars appear.
+  picture(k, u){
+    k = Math.max(0, Math.min(8, k));
+    const t = k / 8;
+    let s = `<svg viewBox="0 0 360 210" role="img" aria-label="רמקול שנעשה שקט, שלב ${k} מתוך 8">
+    <defs><radialGradient id="mg${u}"><stop offset="0" stop-color="#fff6c9" stop-opacity=".8"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient></defs>
+    <rect x="0" y="0" width="360" height="210" rx="16" fill="#0d1b46" opacity="${(0.25 + 0.6 * t).toFixed(2)}"/>`;
+    for(let i = 0; i < k * 3; i++){
+      const x = 130 + (i * 97 + 31) % 215, y = 12 + (i * 53 + 17) % 76, r = 1.2 + (i % 3) * 0.8;
+      s += `<circle class="glow" cx="${x}" cy="${y}" r="${r}" fill="#fff6c9"/>`;
+    }
+    if(k >= 2){ s += `<circle class="glow" cx="300" cy="46" r="${20 + 16 * t}" fill="url(#mg${u})"/><path d="M308 26a22 22 0 1 0 14 34 18 18 0 0 1-14-34z" fill="#ffe680" opacity="${Math.min(1, 0.3 + t).toFixed(2)}"/>` }
+    s += `<rect x="24" y="78" width="70" height="104" rx="12" fill="#37474f"/><rect x="24" y="78" width="70" height="104" rx="12" fill="none" stroke="#263238" stroke-width="4"/>
+    <circle cx="59" cy="108" r="14" fill="#263238"/><circle cx="59" cy="108" r="6" fill="#546e7a"/>
+    <circle cx="59" cy="152" r="22" fill="#263238"/><circle cx="59" cy="152" r="10" fill="#546e7a"/>`;
+    const waves = 8 - k;
+    for(let i = 0; i < waves; i++){
+      const r = 26 + i * 14;
+      s += `<path d="M${100 + i * 4} ${130 - r * 0.8}q${r * 0.7} ${r * 0.8} 0 ${r * 1.6}" fill="none" stroke="${['#ff5252','#ff7043','#ffa726','#ffca28','#d4e157','#66bb6a','#26c6da','#42a5f5'][i]}" stroke-width="6" stroke-linecap="round" opacity=".9"/>`;
+    }
+    if(k >= 8) s += `<text x="150" y="150" font-family="Secular One,Rubik,sans-serif" font-size="40" fill="#fff6c9">ששש...</text><text x="250" y="110" font-family="Secular One,Rubik,sans-serif" font-size="26" fill="#9fa8da">Z z z</text>`;
+    s += `<rect x="0" y="190" width="360" height="20" fill="#1b2a5e"/>`;
+    return s + '</svg>';
+  },
+  // a small crescent moon that spins on phone waiting screens and falls on the podium screen
+  token(){
+    return `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M38 4a26 26 0 1 0 18 38A22 22 0 0 1 38 4z" fill="#ffe680"/><circle cx="50" cy="12" r="2.5" fill="#fff6c9"/><circle cx="56" cy="24" r="1.8" fill="#fff6c9"/></svg>`;
+  },
+};
+
+
+/* ---------- questions ---------- */
+const DEF = THEME.questions;
+const CATS = THEME.categories;
+const LVLS = ['קל','בינוני','קשה'];
+function loadQs(){
+  try{ const v = JSON.parse(ls.get('q-' + THEME.slug)||'null'); if(Array.isArray(v) && v.length) return v }catch(e){}
+  return JSON.parse(JSON.stringify(DEF));
+}
+
+/* ---------- shapes, menorah, dreidel ---------- */
+const SH = ['<polygon points="12,2 22.5,21 1.5,21"/>','<polygon points="12,1.2 22.8,12 12,22.8 1.2,12"/>','<circle cx="12" cy="12" r="10.5"/>','<rect x="2.5" y="2.5" width="19" height="19" rx="1.5"/>'];
+const CNAME = ['אדום','כחול','צהוב','ירוק'];
+const shape = i => `<svg class="shp" viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff">${SH[i]}</g></svg>`;
+const CHECK = (cls='ok') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M6.5 12.5l3.6 3.6 7.4-8" fill="none" stroke="#26890c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CROSS = (cls='ok') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M8 8l8 8M16 8l-8 8" stroke="#e21b3c" stroke-width="3" stroke-linecap="round"/></svg>`;
+const UP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 7H10v5H6V9H2z" fill="currentColor"/></svg>';
+const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4 5 7 8 7 13a7 7 0 0 1-14 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 1-7 2-10z" fill="#f39c12"/><path d="M12 12c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 1.5-3 3-5z" fill="#ffe066"/></svg>';
+
+function menorah(k, u){ return THEME.picture(Math.max(0, Math.min(8, k)), u || 'm') }
+let litNow = 0;
+function setMenorah(k){ litNow = k; document.querySelectorAll('[data-m]').forEach((el,i) => el.innerHTML = menorah(k, 'm' + i)) }
+function dreidel(){ return THEME.token() }
+
+
+/* ---------- characters ---------- */
+const AVS = THEME.avatars;
+const avIdx = v => Number.isInteger(v) && v >= 0 && v < AVS.length ? v : 0;
+const avatar = (i, label) => `<svg class="avt" viewBox="0 0 64 64" ${label ? `role="img" aria-label="${esc(AVS[avIdx(i)].n)}"` : 'aria-hidden="true"'}>${AVS[avIdx(i)].b}</svg>`;
+
+/* ---------- sound + music ---------- */
+const SND = {ctx:null, mute: ls.get('hk-mute') === '1', noise:null};
+function ac(){
+  if(!SND.ctx){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; try{ SND.ctx = new C() }catch(e){ return null } }
+  if(SND.ctx.state === 'suspended') SND.ctx.resume().catch(()=>{});
+  if(MUS.track && !MUS.iv) music(MUS.track);
+  return SND.ctx;
+}
+document.addEventListener('pointerdown', () => ac(), {passive:true});
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+function toneAt(f, t, d, type, v){
+  const c = SND.ctx; if(!c || SND.mute) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v || .18, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .05);
+}
+const tone = (f, st, d, type, v) => SND.ctx && toneAt(f, SND.ctx.currentTime + st, d, type, v);
+function noiseAt(t, d, v, hp){
+  const c = SND.ctx; if(!c || SND.mute) return;
+  if(!SND.noise){ const b = c.createBuffer(1, c.sampleRate * .5, c.sampleRate), a = b.getChannelData(0); for(let i=0;i<a.length;i++) a[i] = Math.random()*2-1; SND.noise = b }
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = SND.noise; f.type = 'highpass'; f.frequency.value = hp || 6000;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); s.stop(t + d + .02);
+}
+function play(k){
+  if(SND.mute || !SND.ctx) return;
+  const c = SND.ctx, t = c.currentTime;
+  if(k==='tick') tone(1046, 0, .07, 'square', .06);
+  else if(k==='tock') tone(784, 0, .06, 'triangle', .08);
+  else if(k==='ok') [523,659,784,1046].forEach((f,i) => tone(f, i*.09, .22, 'triangle', .2));
+  else if(k==='bad'){ tone(220, 0, .25, 'sawtooth', .12); tone(165, .22, .4, 'sawtooth', .12) }
+  else if(k==='gong'){ toneAt(196, t, 1.4, 'sine', .3); toneAt(294, t, 1, 'triangle', .1); noiseAt(t, .3, .15, 2000) }
+  else if(k==='pop') tone(880, 0, .1, 'sine', .15);
+  else if(k==='join'){ tone(660, 0, .08, 'sine', .14); tone(990, .07, .12, 'sine', .14) }
+  else if(k==='go') [392,523,659,784].forEach((f,i) => tone(f, i*.07, .16, 'square', .07));
+  else if(k==='whoosh'){ for(let i=0;i<8;i++) noiseAt(t + i*.03, .08, .05 + i*.01, 3000 - i*250) }
+  else if(k==='cd') tone(523, 0, .25, 'square', .09);
+  else if(k==='roll'){ for(let i=0;i<28;i++) noiseAt(t + i*.055, .05, .06 + i*.004, 900) }
+  else if(k==='hit'){ toneAt(523, t, .4, 'triangle', .2); toneAt(659, t, .4, 'triangle', .15); toneAt(784, t, .5, 'triangle', .15); noiseAt(t, .4, .2, 1500) }
+  else if(k==='fan') [523,523,659,784,659,784,1046].forEach((f,i) => tone(f, i*.16, .3, 'triangle', .2));
+}
+/* original looping background music (host only) */
+const MUS = {track:null, step:0, next:0, iv:null};
+const LOB_BASS = [50,50,57,57,55,55,57,57,50,50,57,57,58,57,55,54];
+const LOB_MEL = [62,0,66,0,67,69,67,66,67,0,69,0,70,69,67,66,66,0,63,0,62,0,66,67,69,70,69,67,66,0,62,0];
+function music(tr){
+  MUS.track = tr;
+  if(!tr || !SND.ctx){ clearInterval(MUS.iv); MUS.iv = null; return }
+  MUS.step = 0; MUS.next = SND.ctx.currentTime + .08;
+  if(!MUS.iv) MUS.iv = setInterval(sched, 50);
+}
+function sched(){
+  const c = SND.ctx; if(!c || !MUS.track) return;
+  const lob = MUS.track === 'lobby', spb = lob ? 60/126/2 : 60/148/2;
+  while(MUS.next < c.currentTime + .2){
+    const s = MUS.step, t = MUS.next;
+    if(!SND.mute){
+      if(lob){
+        if(s % 2 === 0) toneAt(mtof(LOB_BASS[(s/2) % 16] - 12), t, .26, 'triangle', .09);
+        const m = LOB_MEL[s % 32]; if(m) toneAt(mtof(m + 12), t, .2, 'square', .025);
+        if(s % 2 === 1) noiseAt(t, .04, .03);
+      } else {
+        const bar = Math.floor(s / 16) % 4, root = [38,38,39,37][bar];
+        toneAt(mtof(s % 2 ? root + 12 : root), t, .14, 'sawtooth', .045);
+        if(s % 4 === 0) toneAt(mtof(74 + (bar === 2 ? 1 : 0)), t, .06, 'square', .02);
+        noiseAt(t, .03, s % 4 === 2 ? .05 : .02);
+      }
+    }
+    MUS.next += spb; MUS.step++;
+  }
+}
+function drawMute(){
+  const b = $('muteBtn');
+  b.setAttribute('aria-pressed', SND.mute ? 'true' : 'false');
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${SND.mute ? '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>${SND.mute ? 'צליל כבוי' : 'צליל פועל'}`;
+}
+$('muteBtn').addEventListener('click', () => { SND.mute = !SND.mute; ls.set('hk-mute', SND.mute ? '1' : '0'); drawMute(); ac(); play('pop') });
+
+/* ---------- connection: public MQTT servers + PeerJS fallback, no accounts ---------- */
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const TOP = 'kt-trivia/' + THEME.slug + '/v1/';
+const PFX = 'kt-trivia-' + THEME.slug + '-';
+let CONN_ERR = '';
+const rid = () => Math.random().toString(36).slice(2, 10);
+function loadScript(srcs, ok){
+  return new Promise(res => {
+    if(ok()) return res(true);
+    const next = i => {
+      if(i >= srcs.length) return res(false);
+      const sc = document.createElement('script'); sc.src = srcs[i];
+      sc.onload = () => ok() ? res(true) : next(i + 1);
+      sc.onerror = () => next(i + 1);
+      document.head.appendChild(sc);
+    };
+    next(0);
+  });
+}
+const loadMqtt = () => loadScript(['https://cdn.jsdelivr.net/npm/mqtt@5.16.0/dist/mqtt.min.js', 'https://unpkg.com/mqtt@5.16.0/dist/mqtt.min.js'], () => !!(window.mqtt && window.mqtt.connect));
+const loadPeer = () => loadScript(['https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'], () => !!window.Peer);
+function mconnect(url, extra){
+  return new Promise((res, rej) => {
+    let c;
+    try{ c = mqtt.connect(url, Object.assign({clientId:'hnk' + rid(), connectTimeout:5000, reconnectPeriod:2000, clean:true, keepalive:20}, extra || {})) }catch(e){ return rej(e) }
+    const t = setTimeout(() => { try{ c.end(true) }catch(e){} rej({type:'timeout'}) }, 5500);
+    c.once('connect', () => { clearTimeout(t); res(c) });
+  });
+}
+const parse = m => { try{ const s = m.toString(); return s ? JSON.parse(s) : null }catch(e){ return null } };
+function waitState(c, base, ms){
+  return new Promise(res => {
+    let done = false;
+    const h = (t, m) => { if(t !== base + '/state' || done) return; const d = parse(m); if(d && d.ts && Math.abs(Date.now() - d.ts) < 60000){ done = true; c.removeListener('message', h); res(d) } };
+    c.on('message', h); c.subscribe(base + '/state');
+    setTimeout(() => { if(!done){ done = true; c.removeListener('message', h); res(null) } }, ms);
+  });
+}
+function openPeer(id){
+  return new Promise((res, rej) => {
+    let p; try{ p = id ? new Peer(id) : new Peer() }catch(e){ return rej(e) }
+    const t = setTimeout(() => { try{ p.destroy() }catch(e){} rej({type:'timeout'}) }, 9000);
+    p.on('open', () => { clearTimeout(t); res(p) });
+    p.on('error', e => { clearTimeout(t); rej(e) });
+  });
+}
+
+/* --- host --- */
+async function hostMqtt(code){
+  if(!await loadMqtt()) return null;
+  const all = await Promise.all(BROKERS.map(u => mconnect(u).catch(() => null)));
+  const c = all.find(Boolean); all.forEach(x => { if(x && x !== c) x.end(true) });
+  if(!c) return null;
+  const base = TOP + code;
+  if(await waitState(c, base, 1500)){ c.end(true); throw {type:'unavailable-id'} }
+  c.unsubscribe(base + '/state');
+  const peers = new Map(); let pf = null, cf = null, last = 0, pend = null, timer = null;
+  const snap = () => [{peer:'host', sameTab:true, presence:{role:'host'}}, ...[...peers.entries()].map(([id, p]) => ({peer:id, sameTab:false, presence:p.presence}))];
+  const fire = () => { if(pf) pf({peers:snap()}) };
+  c.subscribe(base + '/p/+');
+  c.on('message', (t, m) => {
+    if(!t.startsWith(base + '/p/')) return;
+    const id = t.slice(base.length + 3), v = parse(m);
+    if(!v || typeof v !== 'object') return;
+    if(v.gone){ if(peers.delete(id)) fire(); return }
+    const pres = v.pres && typeof v.pres === 'object' ? v.pres : {}, key = JSON.stringify(pres), old = peers.get(id);
+    if(old && old.key === key){ old.last = Date.now(); return }
+    peers.set(id, {presence:pres, key, last:Date.now()}); fire();
+  });
+  const sweep = setInterval(() => { let ch = false; for(const [id, p] of peers) if(Date.now() - p.last > 10000){ peers.delete(id); ch = true } if(ch) fire() }, 2000);
+  const send = data => { last = Date.now(); try{ c.publish(base + '/state', JSON.stringify(Object.assign({}, data, {ts:Date.now()})), {retain:true, qos:0}) }catch(e){} };
+  const clear = () => { try{ c.publish(base + '/state', '', {retain:true, qos:0}) }catch(e){} };
+  window.addEventListener('pagehide', clear);
+  c.on('connect', () => { if(cf) cf(true) });
+  c.on('offline', () => { if(cf) cf(false) });
+  return {
+    presence: async () => {},
+    onPeers: fn => { pf = fn; setTimeout(fire, 0); return () => { pf = null } },
+    on: () => () => {},
+    emit: async (topic, data) => {
+      if(topic !== 'state') return;
+      pend = data;
+      const wait = 250 - (Date.now() - last);
+      if(wait <= 0){ send(pend); pend = null }
+      else if(!timer) timer = setTimeout(() => { timer = null; if(pend){ send(pend); pend = null } }, wait);
+    },
+    onConnection: fn => { cf = fn; setTimeout(() => fn(c.connected), 0); return () => { cf = null } },
+    leave: async () => { clearInterval(sweep); clear(); setTimeout(() => { try{ c.end() }catch(e){} }, 300) }
+  };
+}
+async function hostPeer(code){
+  if(!await loadPeer()) return null;
+  let peer;
+  try{ peer = await openPeer(PFX + code) }catch(e){ if(e && e.type === 'unavailable-id') throw e; return null }
+  const conns = new Map(); let pf = null, cf = null;
+  const snap = () => [{peer:peer.id, sameTab:true, presence:{role:'host'}}, ...[...conns.values()].filter(c => c.open).map(c => ({peer:c.peer, sameTab:false, presence:c._pres || {}}))];
+  const fire = () => { if(pf) pf({peers:snap()}) };
+  peer.on('connection', c => {
+    c._pres = {};
+    c.on('open', () => { const old = conns.get(c.peer); if(old && old !== c){ try{ old.close() }catch(e){} } conns.set(c.peer, c); fire() });
+    c.on('data', m => { if(m && typeof m === 'object' && m.t === 'pres' && m.v && typeof m.v === 'object'){ c._pres = m.v; fire() } });
+    const gone = () => { if(conns.get(c.peer) === c){ conns.delete(c.peer); fire() } };
+    c.on('close', gone); c.on('error', gone);
+  });
+  peer.on('disconnected', () => { if(cf) cf(false); setTimeout(() => { if(!peer.destroyed){ try{ peer.reconnect() }catch(e){} } }, 1500) });
+  peer.on('open', () => { if(cf) cf(true) });
+  peer.on('error', () => {});
+  return {
+    presence: async () => {},
+    onPeers: fn => { pf = fn; setTimeout(fire, 0); return () => { pf = null } },
+    on: () => () => {},
+    emit: async (topic, data) => { const msg = {t:topic, data}; for(const c of conns.values()) if(c.open){ try{ c.send(msg) }catch(e){} } },
+    onConnection: fn => { cf = fn; setTimeout(() => fn(!peer.disconnected), 0); return () => { cf = null } },
+    leave: async () => { try{ peer.destroy() }catch(e){} }
+  };
+}
+async function hostRoom(code){
+  const [m, p] = await Promise.all([hostMqtt(code).catch(e => e), hostPeer(code).catch(e => e)]);
+  const ok = x => x && typeof x.emit === 'function';
+  if(ok(m) && ok(p)){
+    // both work: phones look on both, so keep both and send state through each
+    return {
+      presence: async () => {},
+      onPeers: fn => { let a = [], b = []; const go = () => fn({peers:[...a, ...b.filter(x => !x.sameTab)]}); m.onPeers(ch => { a = ch.peers; go() }); p.onPeers(ch => { b = ch.peers; go() }); return () => {} },
+      on: () => () => {},
+      emit: async (t, d) => { m.emit(t, d); p.emit(t, d) },
+      onConnection: fn => { let x = false, y = false; const go = () => fn(x || y); m.onConnection(v => { x = v; go() }); p.onConnection(v => { y = v; go() }); return () => {} },
+      leave: async () => { m.leave(); p.leave() }
+    };
+  }
+  if(ok(m) || ok(p)){ const keep = ok(m) ? m : p, drop = ok(m) ? p : m; if(ok(drop)) drop.leave(); return keep }
+  if((m && m.type === 'unavailable-id') || (p && p.type === 'unavailable-id')){ if(ok(m)) m.leave(); if(ok(p)) p.leave(); throw {type:'unavailable-id'} }
+  if(!window.mqtt && !window.Peer){ CONN_ERR = 'lib' } else CONN_ERR = 'server';
+  throw {type:'noserver'};
+}
+
+/* --- player --- */
+async function findMqtt(code, stop){
+  if(!await loadMqtt()) return null;
+  const base = TOP + code;
+  return await new Promise(res => {
+    let done = false, left = BROKERS.length;
+    const fail = () => { if(--left === 0 && !done){ done = true; res(null) } };
+    BROKERS.forEach(url => {
+      const cid = 'p' + rid();
+      mconnect(url, {will:{topic: base + '/p/' + cid, payload:'{"gone":1}', qos:0, retain:false}}).then(async c => {
+        if(done || stop.v){ c.end(true); return fail() }
+        const d = await waitState(c, base, 4000);
+        if(d && !done && !stop.v){ done = true; res({kind:'mqtt', c, cid, base, first:d}) }
+        else { c.end(true); fail() }
+      }).catch(fail);
+    });
+  });
+}
+async function findPeer(code, stop){
+  if(!await loadPeer()) return null;
+  let peer; try{ peer = await openPeer(null) }catch(e){ return null }
+  return await new Promise(res => {
+    let done = false;
+    const end = v => { if(done) return; done = true; if(!v){ try{ peer.destroy() }catch(e){} } res(v) };
+    const c = peer.connect(PFX + code, {reliable:true});
+    c.on('data', m => { if(m && typeof m === 'object' && m.t === 'state' && !stop.v) end({kind:'peer', peer, conn:c, first:m.data}) });
+    peer.on('error', e => { if(e && e.type === 'peer-unavailable') end(null) });
+    setTimeout(() => end(null), 10000);
+  });
+}
+function mqttPlayer(f){
+  const {c, cid, base, first} = f;
+  let pres = {}, sf = [], cf = null, gone = false;
+  c.on('message', (t, m) => { if(t !== base + '/state') return; const d = parse(m); if(d) sf.forEach(fn => fn({data:d, peer:'host'})) });
+  const pub = () => { if(gone || !pres.role) return; try{ c.publish(base + '/p/' + cid, JSON.stringify({pres}), {qos:0}) }catch(e){} };
+  const beat = setInterval(pub, 3000);
+  c.on('connect', () => { if(cf) cf(true); pub() });
+  c.on('offline', () => { if(cf) cf(false) });
+  return {
+    presence: async patch => { pres = Object.assign({}, pres, patch); for(const k in patch) if(patch[k] === null) delete pres[k]; pub() },
+    on: (t, fn) => { if(t === 'state'){ sf.push(fn); setTimeout(() => fn({data:first, peer:'host'}), 0) } return () => { sf = sf.filter(x => x !== fn) } },
+    onPeers: fn => { setTimeout(() => fn({peers:[{peer:cid, sameTab:true, presence:pres}]}), 0); return () => {} },
+    onConnection: fn => { cf = fn; setTimeout(() => fn(c.connected), 0); return () => { cf = null } },
+    emit: async () => {},
+    leave: async () => { gone = true; clearInterval(beat); try{ c.publish(base + '/p/' + cid, '{"gone":1}', {qos:0}) }catch(e){} setTimeout(() => { try{ c.end() }catch(e){} }, 300) }
+  };
+}
+function peerPlayer(f, code){
+  const {peer, first} = f;
+  let conn = f.conn, pres = {}, gone = false, sf = [], cf = null;
+  const wire = c => {
+    c.on('open', () => { if(conn !== c) return; if(cf) cf(true); if(Object.keys(pres).length){ try{ c.send({t:'pres', v:pres}) }catch(e){} } });
+    c.on('data', m => { if(m && typeof m === 'object' && m.t === 'state') sf.forEach(fn => fn({data:m.data, peer:'host'})) });
+    const drop = () => { if(conn !== c) return; conn = null; if(cf) cf(false); if(!gone) setTimeout(connect, 2000) };
+    c.on('close', drop); c.on('error', drop);
+  };
+  const connect = () => { if(gone) return; const c = peer.connect(PFX + code, {reliable:true}); conn = c; wire(c) };
+  wire(conn);
+  peer.on('error', e => { if(e && e.type === 'peer-unavailable' && conn){ const c = conn; conn = null; try{ c.close() }catch(_){} if(!gone) setTimeout(connect, 2500) } });
+  peer.on('disconnected', () => { if(!gone) setTimeout(() => { try{ peer.reconnect() }catch(e){} }, 1500) });
+  return {
+    presence: async patch => {
+      pres = Object.assign({}, pres, patch); for(const k in patch) if(patch[k] === null) delete pres[k];
+      if(conn && conn.open){ try{ conn.send({t:'pres', v:pres}) }catch(e){} }
+    },
+    on: (t, fn) => { if(t === 'state'){ sf.push(fn); setTimeout(() => fn({data:first, peer:'host'}), 0) } return () => { sf = sf.filter(x => x !== fn) } },
+    onPeers: fn => { setTimeout(() => fn({peers:[{peer:peer.id, sameTab:true, presence:pres}]}), 0); return () => {} },
+    onConnection: fn => { cf = fn; setTimeout(() => fn(!!(conn && conn.open)), 0); return () => { cf = null } },
+    emit: async () => {},
+    leave: async () => { gone = true; try{ peer.destroy() }catch(e){} }
+  };
+}
+async function playerRoom(code){
+  const stop = {v:false};
+  const f = await new Promise(res => {
+    let n = 2, done = false;
+    const take = v => { if(done) return; if(v){ done = true; stop.v = true; res(v) } else if(--n === 0){ done = true; res(null) } };
+    findMqtt(code, stop).then(take, () => take(null));
+    findPeer(code, stop).then(take, () => take(null));
+  });
+  if(f) return f.kind === 'mqtt' ? mqttPlayer(f) : peerPlayer(f, code);
+  if(!window.mqtt && !window.Peer){ CONN_ERR = 'lib'; return null }
+  CONN_ERR = 'notfound'; return 'notfound';
+}
+async function enterRoom(code, role){
+  CONN_ERR = '';
+  try{ return role === 'host' ? await hostRoom(code) : await playerRoom(code) }
+  catch(e){ return e && e.type === 'unavailable-id' ? 'taken' : null }
+}
+const connMsg = () => CONN_ERR === 'lib'
+  ? 'לא הצלחנו לטעון את רכיב החיבור. אם יש חוסם פרסומות או רשת מוגבלת (למשל רשת של עבודה), נסו לכבות אותו או לעבור לרשת אחרת.'
+  : 'שרתי החיבור לא זמינים מהרשת הזו כרגע. בדקו את חיבור האינטרנט ורעננו את הדף.';
+let myTok = ls.get('hk-tok');
+if(!myTok){ myTok = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); ls.set('hk-tok', myTok) }
+let connUnsub = null;
+function setConn(r){
+  const el = $('conn'); if(connUnsub){ try{ connUnsub() }catch(e){} connUnsub = null }
+  if(!r){ el.hidden = true; return }
+  const show = ok => { el.hidden = false; el.textContent = ok ? 'מחובר' : 'מתחבר מחדש…'; el.style.color = ok ? '#7fe0a0' : '#ffb3bf' };
+  connUnsub = r.onConnection(show, () => { el.hidden = false; el.textContent = 'אין חיבור'; el.style.color = '#ffb3bf' });
+}
+
+/* ---------- views ---------- */
+const VIEWS = ['v-home','v-lobby','v-cd','v-pre','v-q','v-rev','v-sb','v-end','v-phone'];
+const FOOT = new Set(['v-pre','v-q','v-rev','v-sb']);
+function show(id){
+  VIEWS.forEach(v => $(v).hidden = v !== id);
+  $('hostFoot').hidden = !FOOT.has(id) || H.single;
+  document.body.classList.toggle('phone', id === 'v-phone');
+  window.scrollTo(0,0);
+}
+const cleanNick = s => String(s || '').replace(/[\u0000-\u001f​-‏‪-‮]/g,'').trim().slice(0,16);
+
+/* =================== HOST =================== */
+const H = {R:null, code:'', gid:'', ph:'lobby', qi:-1, qs:loadQs(), T:20, qStart:0, deadline:0, timer:null, beat:null, to:[], players:new Map(), rej:new Set(), kicked:new Set(), single:false, peers:[], lastTick:-1, perm:true, prevRank:new Map()};
+const later = (fn, ms) => { H.to.push(setTimeout(fn, ms)) };
+const clearLater = () => { H.to.forEach(clearTimeout); H.to = [] };
+
+async function hostOpen(single){
+  clearLater(); clearInterval(H.timer);
+  H.single = !!single; H.ph = 'lobby'; H.qi = -1; H.players = new Map(); H.rej = new Set(); H.kicked = new Set();
+  H.code = String(Math.floor(1000 + Math.random()*9000)); H.gid = Math.random().toString(36).slice(2,8);
+  H.T = Number(ls.get('hk-timer')) || 20; $('lbTimer').value = String(H.T);
+  $('lbCode').textContent = H.single ? '—' : H.code; $('footPin').textContent = H.code;
+  $('qCount').textContent = H.qs.length; $('lbWarn').innerHTML = '';
+  setMenorah(0); show('v-lobby'); renderLobby(); music('lobby');
+  if(H.single){ $('qr').hidden = true; $('lbEmpty').textContent = 'מצב מסך אחד: כל משתתף עונה בקול או מצביע על הצבע.'; return }
+  $('lbEmpty').textContent = 'מתחברים…';
+  let r = await enterRoom(H.code, 'host');
+  for(let i = 0; r === 'taken' && i < 4; i++){
+    H.code = String(Math.floor(1000 + Math.random()*9000)); $('lbCode').textContent = H.code; $('footPin').textContent = H.code;
+    r = await enterRoom(H.code, 'host');
+  }
+  if(!r || r === 'taken'){
+    $('lbEmpty').textContent = 'אין חיבור לטלפונים';
+    $('lbWarn').innerHTML = '<div class="warn">' + esc(connMsg()) + ' אפשר גם לשחק במצב מסך אחד: כולם רואים את השאלה על המסך ועונים בקול או בהרמת יד. <button class="gold" type="button" id="goSingle">מעבר למצב מסך אחד</button></div>';
+    $('goSingle').onclick = () => hostOpen(true);
+    return;
+  }
+  H.R = r; setConn(r);
+  r.presence({role:'host', code:H.code}).catch(()=>{});
+  r.onPeers(onHostPeers);
+  clearInterval(H.beat); H.beat = setInterval(broadcast, 1000);
+  $('lbEmpty').textContent = 'מחכים לשחקנים…';
+  drawQR(); broadcast();
+}
+function drawQR(){
+  const box = $('qr'); box.innerHTML = '';
+  if(!JOIN_BASE){ box.hidden = true; $('lbWarn').innerHTML = '<div class="warn">הקובץ נפתח מהמחשב, ולכן לטלפונים אין כתובת להיכנס אליה. העלו אותו לאתר (למשל Netlify) ופתחו את המשחק מהכתובת שלו.</div>'; return }
+  if(typeof QRCode === 'undefined'){ box.hidden = true; return }
+  box.hidden = false;
+  try{ new QRCode(box, {text: JOIN_BASE + '#join-' + H.code, width:150, height:150, colorDark:'#0c1f4d', colorLight:'#ffffff', correctLevel: QRCode.CorrectLevel.M}) }catch(e){ box.hidden = true }
+}
+
+function onHostPeers(ch){
+  H.peers = ch.peers;
+  const live = new Set(ch.peers.map(p => p.peer));
+  let added = false;
+  for(const p of ch.peers){
+    if(p.sameTab) continue;
+    const pr = p.presence || {};
+    if(pr.role !== 'p' || pr.code !== H.code) continue;
+    const nick = cleanNick(pr.nick); if(!nick || H.kicked.has(nick)) continue;
+    let pl = H.players.get(nick);
+    if(!pl){
+      if(H.players.size >= 50){ H.rej.add(p.peer); continue }
+      pl = {nick, score:0, streak:0, peer:p.peer, ans:{}, last:null, online:true, av:0};
+      H.players.set(nick, pl); added = true;
+    } else if(pl.peer !== p.peer){
+      const holder = ch.peers.find(q => q.peer === pl.peer);
+      const hp = (holder && holder.presence) || {};
+      if(holder && cleanNick(hp.nick) === nick && !(pr.tok && hp.tok === pr.tok)){ H.rej.add(p.peer); continue }
+      pl.peer = p.peer;
+    }
+    H.rej.delete(p.peer);
+    pl.av = avIdx(pr.av);
+    const a = pr.ans;
+    if(H.ph === 'q' && a && typeof a === 'object' && a.g === H.gid && a.q === H.qi && !pl.ans[H.qi]){
+      const n = H.qs[H.qi].a.length;
+      if(Number.isInteger(a.c) && a.c >= 0 && a.c < n){ pl.ans[H.qi] = {c:a.c, t: Math.max(0, Date.now() - H.qStart)}; play('tock') }
+    }
+  }
+  for(const pl of H.players.values()) pl.online = live.has(pl.peer);
+  if(added) play('join');
+  if(H.ph === 'lobby') renderLobby();
+  if(H.ph === 'q'){
+    updateAnswered();
+    const on = [...H.players.values()].filter(p => p.online);
+    if(on.length && on.every(p => p.ans[H.qi])) endQuestion();
+  }
+  broadcast();
+}
+
+function ranked(){ return [...H.players.values()].sort((a,b) => b.score - a.score || a.nick.localeCompare(b.nick, 'he')) }
+
+function broadcast(){
+  if(!H.R || H.single) return;
+  const rk = ranked();
+  const pl = rk.map((p,i) => [p.nick, p.score, i+1, p.last ? p.last.pts : 0, p.last ? p.last.bonus : 0, p.last ? p.last.res : -1, p.streak, p.ans[H.qi] ? 1 : 0, p.av || 0]);
+  const q = H.qs[H.qi];
+  const left = H.ph === 'q' ? Math.max(0, Math.ceil((H.deadline - Date.now())/1000)) : 0;
+  const st = {code:H.code, gid:H.gid, ph:H.ph, qi:H.qi, nq:H.qs.length, n: q ? q.a.length : 4, left,
+    cor: (H.ph === 'rev' || H.ph === 'sb') && q ? q.c : -1, pl, rej:[...H.rej], kick:[...H.kicked]};
+  H.R.emit('state', st).catch(e => {
+    if(e && e.code === 'not_permitted' && H.perm){
+      H.perm = false;
+      $('lbWarn').innerHTML = '<div class="warn">רק מי שיצר את המשחק (או קיבל הרשאת עריכה) יכול לפתוח חדר שהטלפונים מתחברים אליו. אפשר לשחק כאן במצב מסך אחד.</div>';
+    }
+  });
+}
+
+function renderLobby(){
+  const list = [...H.players.values()];
+  $('lbCount').textContent = list.length;
+  $('lbEmpty').hidden = list.length > 0 && !H.single;
+  $('lbKickHint').hidden = !list.length;
+  $('lbPlayers').innerHTML = list.map(p => `<li class="${p.online ? '' : 'off'}"><button type="button" data-kick="${esc(p.nick)}" aria-label="הוצאת ${esc(p.nick)} מהמשחק">${avatar(p.av)}<span>${esc(p.nick)}</span></button></li>`).join('');
+  $('qCount').textContent = H.qs.length;
+}
+$('lbPlayers').addEventListener('click', e => {
+  const b = e.target.closest('[data-kick]'); if(!b) return;
+  const n = b.dataset.kick; H.kicked.add(n); H.players.delete(n); renderLobby(); broadcast();
+});
+
+function litFor(qi){ return Math.min(8, Math.ceil(8 * (qi + 1) / H.qs.length)) }
+
+function startGame(){
+  if(!H.qs.length) return;
+  clearLater(); H.qi = -1; H.prevRank = new Map();
+  for(const p of H.players.values()){ p.score = 0; p.streak = 0; p.ans = {}; p.last = null }
+  H.ph = 'cd'; music(null); show('v-cd'); broadcast();
+  $('cdTitle').textContent = THEME.title;
+  $('cdSub').textContent = `${H.qs.length} שאלות · ${H.T} שניות לכל שאלה`;
+  [3,2,1].forEach((n,i) => later(() => {
+    const el = $('cdNum'); el.className = 'cdn' + (n === 2 ? ' sq' : ''); el.innerHTML = `<span>${n}</span>`;
+    void el.offsetWidth; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    play('cd');
+  }, i * 1000));
+  later(nextQuestion, 3000);
+}
+function nextQuestion(){
+  clearLater();
+  H.qi++;
+  if(H.qi >= H.qs.length) return endGame();
+  const q = H.qs[H.qi];
+  H.ph = 'pre'; setMenorah(litFor(H.qi)); music(null);
+  $('footNum').textContent = `${H.qi + 1}/${H.qs.length}`;
+  $('preNum').textContent = `שאלה ${H.qi + 1} מתוך ${H.qs.length} · ${q.cat || 'כללי'} · ${q.lvl || ''}`;
+  $('preText').textContent = q.q;
+  const bar = $('preBar'); bar.classList.remove('run'); void bar.offsetWidth; bar.style.animationDuration = PRE_MS + 'ms'; bar.classList.add('run');
+  show('v-pre'); play('whoosh'); broadcast();
+  later(openAnswers, PRE_MS);
+}
+function openAnswers(){
+  const q = H.qs[H.qi];
+  H.ph = 'q'; H.qStart = Date.now(); H.deadline = H.qStart + H.T * 1000; H.lastTick = -1;
+  $('qText').textContent = q.q;
+  $('qTiles').innerHTML = q.a.map((t,i) => `<div class="tile c${i}">${shape(i)}<span class="tx">${esc(t)}</span></div>`).join('');
+  $('qStat').hidden = H.single;
+  updateAnswered(); show('v-q'); play('go'); music('q');
+  clearInterval(H.timer); H.timer = setInterval(tickQ, 150); tickQ();
+  broadcast();
+}
+function updateAnswered(){ $('qAns').textContent = [...H.players.values()].filter(p => p.ans[H.qi]).length }
+function tickQ(){
+  const ms = Math.max(0, H.deadline - Date.now()), s = Math.ceil(ms/1000);
+  $('qTimer').textContent = s;
+  $('qTimer').classList.toggle('hot', s <= 5);
+  if(s !== H.lastTick){ H.lastTick = s; if(s <= 5 && s > 0) play('tick') }
+  if(ms <= 0) endQuestion();
+}
+function endQuestion(){
+  if(H.ph !== 'q') return;
+  clearInterval(H.timer); music(null); H.ph = 'rev';
+  H.prevRank = new Map(ranked().map((p,i) => [p.nick, i+1]));
+  const q = H.qs[H.qi], T = H.T * 1000, counts = q.a.map(() => 0);
+  for(const p of H.players.values()){
+    const a = p.ans[H.qi];
+    if(a) counts[a.c]++;
+    if(a && a.c === q.c){
+      p.streak++;
+      const pts = Math.round(1000 * (1 - Math.min(a.t, T) / T / 2));
+      const bonus = p.streak >= 2 ? Math.min(500, 100 * (p.streak - 1)) : 0;
+      p.score += pts + bonus; p.last = {pts, bonus, res:1};
+    } else { p.streak = 0; p.last = {pts:0, bonus:0, res: a ? 0 : -1} }
+  }
+  play('gong');
+  const max = Math.max(1, ...counts);
+  $('rText').textContent = q.q;
+  $('rBars').innerHTML = q.a.map((t,i) => `<div class="bcol ${i === q.c ? '' : 'dim'}"><div class="b c${i}" data-h="${H.single ? 0 : Math.round(100*counts[i]/max)}"></div><div class="lab c${i}">${shape(i)}${H.single ? '' : counts[i]}${i === q.c ? CHECK() : ''}</div></div>`).join('');
+  $('rTiles').innerHTML = q.a.map((t,i) => `<div class="tile c${i} ${i === q.c ? '' : 'dim'}">${shape(i)}<span class="tx">${esc(t)}</span>${i === q.c ? CHECK() : CROSS()}</div>`).join('');
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#rBars .b').forEach(b => b.style.height = `max(6px, calc(${b.dataset.h}% - 52px))`)));
+  $('nextBtn').textContent = 'הבא';
+  show('v-rev'); broadcast();
+}
+function showScoreboard(){
+  if(H.single){ nextQuestion(); return }
+  H.ph = 'sb';
+  const rk = ranked();
+  $('sbList').innerHTML = rk.slice(0,5).map((p,i) => {
+    const was = H.prevRank.get(p.nick), up = was && was > i+1 ? was - (i+1) : 0;
+    return `<li class="${i === 0 ? 'lead' : ''}" style="animation-delay:${i*.12}s">${avatar(p.av)}<span class="nm">${esc(p.nick)}</span>${p.streak >= 2 ? `<span class="stk">רצף ${p.streak}</span>` : ''}${up ? `<span class="up">${UP}${up}</span>` : ''}<span class="sc">${fmt(p.score)}</span></li>`;
+  }).join('') || '<li>עדיין אין שחקנים</li>';
+  $('sbNext').textContent = H.qi + 1 < H.qs.length ? 'הבא' : 'לפודיום!';
+  show('v-sb'); play('whoosh'); broadcast();
+}
+function endGame(){
+  clearLater(); clearInterval(H.timer); music(null);
+  H.ph = 'end'; setMenorah(8);
+  const rk = ranked();
+  const slot = (p, n) => `<div class="pod p${n}" id="pod${n}">${p ? avatar(p.av, true) : ''}<div class="who">${p ? esc(p.nick) : '—'}</div><div class="pts">${p ? fmt(p.score) + ' נק׳' : ''}</div><div class="blk">${n}</div></div>`;
+  $('podium').innerHTML = H.single ? '' : slot(rk[1],2) + slot(rk[0],1) + slot(rk[2],3);
+  $('dreidels').innerHTML = '';
+  $('endTitle').textContent = H.single ? THEME.endTitle : 'ומי ניצח?';
+  show('v-end'); broadcast();
+  const party = () => {
+    const L = ['נ','ג','ה','פ'];
+    $('dreidels').innerHTML = Array.from({length:10}, (_,i) => `<div class="dreidel" style="inset-inline-start:${(i*10+3)%96}%;animation-duration:${5+(i%4)*1.3}s;animation-delay:${-i*0.9}s">${dreidel(L[i%4])}</div>`).join('');
+    $('endTitle').textContent = THEME.endTitle; play('fan');
+  };
+  if(H.single){ party(); return }
+  later(() => { $('pod3').classList.add('show'); play('hit') }, 900);
+  later(() => { $('pod2').classList.add('show'); play('hit') }, 2600);
+  later(() => play('roll'), 3900);
+  later(() => { $('pod1').classList.add('show'); play('hit'); party() }, 5600);
+}
+
+$('goHost').onclick = () => { ac(); hostOpen(false) };
+$('lbTimer').onchange = e => { H.T = Number(e.target.value) || 20; ls.set('hk-timer', String(H.T)) };
+$('startBtn').onclick = () => { ac(); startGame() };
+$('skipBtn').onclick = () => endQuestion();
+$('nextBtn').onclick = () => showScoreboard();
+$('sbNext').onclick = () => nextQuestion();
+$('againBtn').onclick = () => {
+  clearLater(); H.ph = 'lobby'; H.qi = -1; H.gid = Math.random().toString(36).slice(2,8);
+  for(const p of H.players.values()){ p.score = 0; p.streak = 0; p.ans = {}; p.last = null }
+  setMenorah(0); show('v-lobby'); renderLobby(); music('lobby'); broadcast();
+};
+$('leaveHost').onclick = () => { clearLater(); clearInterval(H.beat); music(null); if(H.R && H.R.leave) H.R.leave().catch(()=>{}); H.R = null; setConn(null); setMenorah(0); show('v-home') };
+
+/* ---------- editor ---------- */
+function edCard(q, i){
+  const opts = [0,1,2,3].map(j => `<div class="opt c${j}">${shape(j)}<input type="text" data-o="${j}" value="${esc(q.a[j] || '')}" placeholder="${j < 2 ? 'תשובה' : 'תשובה (רשות)'}" aria-label="תשובה ${CNAME[j]}"><input type="radio" name="c${i}" value="${j}" ${q.c === j ? 'checked' : ''} aria-label="התשובה הנכונה היא ה${CNAME[j]}"></div>`).join('');
+  return `<div class="eq" data-i="${i}"><div class="row"><span class="num">${i+1}</span>
+    <select data-f="cat" aria-label="קטגוריה">${CATS.map(c => `<option ${c === q.cat ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <select data-f="lvl" aria-label="רמת קושי">${LVLS.map(c => `<option ${c === q.lvl ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <button class="del" type="button" data-del="${i}">מחיקה</button></div>
+    <textarea data-f="q" aria-label="נוסח השאלה" placeholder="נוסח השאלה">${esc(q.q)}</textarea>
+    <div class="opts">${opts}</div></div>`;
+}
+let ED = [];
+function edRender(){ $('edList').innerHTML = ED.map(edCard).join('') }
+function edRead(){
+  return [...document.querySelectorAll('#edList .eq')].map(el => {
+    const r = el.querySelector('input[type=radio]:checked');
+    return {q: el.querySelector('[data-f=q]').value.trim(), cat: el.querySelector('[data-f=cat]').value, lvl: el.querySelector('[data-f=lvl]').value,
+      a: [0,1,2,3].map(j => el.querySelector(`[data-o="${j}"]`).value.trim()), c: r ? Number(r.value) : -1};
+  });
+}
+$('editBtn').onclick = () => { ED = JSON.parse(JSON.stringify(H.qs)); $('edErr').textContent = ''; edRender(); $('editor').hidden = false };
+$('edCancel').onclick = () => { $('editor').hidden = true };
+$('edAdd').onclick = () => { ED = edRead(); ED.push({q:'', a:['','','',''], c:0, cat:'כללי', lvl:'בינוני'}); edRender(); const last = $('edList').lastElementChild; if(last){ last.scrollIntoView({behavior:'smooth', block:'center'}); last.querySelector('textarea').focus() } };
+$('edReset').onclick = () => { ED = JSON.parse(JSON.stringify(DEF)); edRender(); $('edErr').textContent = 'השאלות המקוריות הוחזרו. לחצו "שמירה" כדי לאשר.' };
+$('edList').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if(!b) return; ED = edRead(); ED.splice(Number(b.dataset.del), 1); edRender() });
+$('edSave').onclick = () => {
+  const raw = edRead(), out = [];
+  for(let i=0;i<raw.length;i++){
+    const r = raw[i];
+    if(!r.q){ $('edErr').textContent = `בשאלה ${i+1} חסר נוסח.`; return }
+    const keep = r.a.map((t,j) => ({t, j})).filter(x => x.t);
+    if(keep.length < 2){ $('edErr').textContent = `בשאלה ${i+1} צריך לפחות שתי תשובות.`; return }
+    const ci = keep.findIndex(x => x.j === r.c);
+    if(ci < 0){ $('edErr').textContent = `בשאלה ${i+1} לא סומנה תשובה נכונה (או שסומנה תשובה ריקה).`; return }
+    out.push({q:r.q, a:keep.map(x => x.t), c:ci, cat:r.cat, lvl:r.lvl});
+  }
+  if(!out.length){ $('edErr').textContent = 'צריך לפחות שאלה אחת.'; return }
+  H.qs = out; ls.set('q-' + THEME.slug, JSON.stringify(out)); $('qCount').textContent = out.length; $('editor').hidden = true;
+};
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('editor').hidden) $('editor').hidden = true });
+
+/* =================== PLAYER =================== */
+const P = {av:0, R:null, code:'', nick:'', stage:'', st:null, my:null, peer:null, deadline:0, seenRev:'', tmr:null, findT:null, endT:null, podOk:false, unsub:[]};
+const box = $('v-phone');
+const WAIT = ['היית מהיר/ה מדי?','מחכים לשאר השחקנים…','עוד רגע מגלים…','נראה מבטיח…','מישהו עוד חושב על זה…'];
+const saved = () => { try{ return JSON.parse(ls.get('hk-me') || 'null') }catch(e){ return null } };
+
+function phoneCode(code, err){
+  leavePhone();
+  const s = saved(), c = code || (s && s.code) || '';
+  box.className = 'ph';
+  box.innerHTML = `<div class="center" style="flex:0;margin-top:4px"><div class="menorah" data-m></div></div>
+  <form class="jcard" id="jf" autocomplete="off" novalidate>
+    <input class="pinin" id="jCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="${esc(c)}" placeholder="קוד משחק" aria-label="קוד משחק">
+    <p class="err" id="jErr">${esc(err || '')}</p>
+    <button class="dark big" type="submit">כניסה</button>
+  </form>
+  <button class="ghost" type="button" id="jBack" style="align-self:center">חזרה</button>`;
+  show('v-phone'); setMenorah(litNow);
+  $('jBack').onclick = () => { leavePhone(); show('v-home') };
+  $('jf').onsubmit = async e => {
+    e.preventDefault(); ac();
+    const code = $('jCode').value.replace(/\D/g,'');
+    if(code.length !== 4){ $('jErr').textContent = 'קוד המשחק הוא 4 ספרות.'; return }
+    $('jErr').textContent = 'מחפשים את המשחק…';
+    const r = await enterRoom(code, 'p');
+    if(r === 'notfound'){ $('jErr').textContent = 'לא מצאנו משחק עם הקוד הזה. בדקו את הקוד שעל המסך.'; return }
+    if(!r){ $('jErr').textContent = connMsg(); return }
+    P.R = r; P.code = code; P.stage = 'find'; P.st = null; P.my = null; P.seenRev = '';
+    P.unsub.push(r.onPeers(ch => { const me = ch.peers.find(p => p.sameTab); if(me) P.peer = me.peer }));
+    P.unsub.push(r.on('state', onState));
+    clearTimeout(P.findT);
+    P.findT = setTimeout(() => { if(P.stage === 'find') phoneCode(code, 'לא מצאנו משחק עם הקוד הזה. בדקו את הקוד שעל המסך.') }, 12000);
+  };
+}
+function phoneNick(err){
+  P.stage = 'nick';
+  const s = saved(), n = s && s.code === P.code ? s.nick : '';
+  let av = s && Number.isInteger(s.av) ? avIdx(s.av) : Math.floor(Math.random() * AVS.length);
+  box.className = 'ph';
+  box.innerHTML = `<form class="jcard wide" id="nf" autocomplete="off" novalidate>
+    <label class="lbl" for="jNick">מה השם שלך?</label>
+    <input id="jNick" maxlength="16" value="${esc(n)}" placeholder="השם שיופיע על המסך">
+    <div class="lbl" id="avLbl">איזו דמות תרצה להיות?</div>
+    <div class="avs" role="radiogroup" aria-labelledby="avLbl">${AVS.map((a,i) => `<button type="button" role="radio" data-av="${i}" aria-checked="${i === av}">${avatar(i)}<span>${esc(a.n)}</span></button>`).join('')}</div>
+    <p class="err" id="nErr">${esc(err || '')}</p>
+    <button class="dark big" type="submit">יאללה!</button>
+    ${n ? '<p class="small" style="margin:0;text-align:center;color:#41507a">חוזרים עם אותו כינוי? הנקודות שלכם מחכות.</p>' : ''}
+  </form>`;
+  setMenorah(litNow);
+  box.querySelectorAll('[data-av]').forEach(b => b.onclick = () => {
+    av = Number(b.dataset.av); play('pop');
+    box.querySelectorAll('[data-av]').forEach(x => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+  });
+  $('nf').onsubmit = e => {
+    e.preventDefault();
+    const nick = cleanNick($('jNick').value);
+    if(!nick){ $('nErr').textContent = 'צריך לכתוב שם.'; return }
+    if(P.st && Array.isArray(P.st.kick) && P.st.kick.includes(nick)){ $('nErr').textContent = 'הכינוי הזה הוצא מהמשחק. בחרו כינוי אחר.'; return }
+    P.nick = nick; P.av = av; P.stage = 'in';
+    ls.set('hk-me', JSON.stringify({code:P.code, nick, av}));
+    setConn(P.R);
+    P.R.presence({role:'p', code:P.code, nick, av, tok:myTok, ans:null}).catch(()=>{});
+    play('join'); phoneRender();
+  };
+  setTimeout(() => { const i = $('jNick'); if(i && !i.value) i.focus() }, 50);
+}
+
+function onState(msg){
+  const d = msg && msg.data;
+  if(!d || typeof d !== 'object' || d.code !== P.code || !Array.isArray(d.pl)) return;
+  const prev = P.st; P.st = d;
+  if(P.stage === 'find'){ clearTimeout(P.findT); phoneNick(); return }
+  if(P.stage !== 'in') return;
+  if(Array.isArray(d.kick) && d.kick.includes(P.nick)){
+    const c = P.code; ls.del('hk-me'); phoneCode(c, 'המנחה הוציא אותך מהמשחק. אפשר להיכנס שוב עם כינוי אחר.'); return;
+  }
+  if(Array.isArray(d.rej) && P.peer && d.rej.includes(P.peer)){
+    P.R.presence({role:null, nick:null, ans:null}).catch(()=>{});
+    phoneNick('הכינוי הזה כבר בשימוש אצל מישהו אחר. בחרו כינוי אחר.'); return;
+  }
+  if(d.ph === 'q') P.deadline = Date.now() + (Number(d.left) || 0) * 1000;
+  const changed = !prev || prev.ph !== d.ph || prev.qi !== d.qi || prev.gid !== d.gid;
+  if(d.ph === 'rev'){
+    const key = d.gid + ':' + d.qi;
+    if(P.seenRev !== key){ P.seenRev = key; const me = d.pl.find(x => x[0] === P.nick); play(me && me[5] === 1 ? 'ok' : 'bad') }
+  }
+  if(d.ph === 'q' && changed) play('go');
+  if(d.ph === 'end' && changed){ P.podOk = false; clearTimeout(P.endT); P.endT = setTimeout(() => { P.podOk = true; play('fan'); phoneRender() }, 5600) }
+  if(d.ph === 'q' && P.my && (P.my.g !== d.gid || P.my.q !== d.qi)) P.my = null;
+  setMenorah(d.ph === 'end' ? 8 : (d.ph === 'lobby' || d.ph === 'cd') ? 0 : Math.min(8, Math.ceil(8 * (d.qi + 1) / d.nq)));
+  const ansFlip = d.ph === 'q' && prev && prev.ph === 'q' && (() => { const a = prev.pl.find(x => x[0] === P.nick), b = d.pl.find(x => x[0] === P.nick); return (a ? a[7] : 0) !== (b ? b[7] : 0) })();
+  if(changed || ansFlip || d.ph === 'lobby') phoneRender();
+}
+
+function foot(me){ return `<div class="pfoot"><span class="who">${avatar(P.av)}${esc(P.nick)}</span><span class="sc">${me ? fmt(me[1]) : 0}</span></div>` }
+function behind(me, d){
+  if(!me) return '';
+  if(me[2] === 1) return '<div class="behind">את/ה במקום הראשון!</div>';
+  const above = d.pl[me[2] - 2];
+  return above ? `<div class="behind">מקום ${me[2]} · ${fmt(above[1] - me[1])} נקודות אחרי ${esc(above[0])}</div>` : '';
+}
+function phoneRender(){
+  clearInterval(P.tmr);
+  const d = P.st, me = d ? d.pl.find(x => x[0] === P.nick) : null;
+  box.className = 'ph';
+  const out = `<button class="ghost" type="button" id="pOut" style="align-self:center">יציאה מהמשחק</button>`;
+  let h = '';
+  if(!d || d.ph === 'lobby'){
+    h = `<div class="center"><div class="meav">${avatar(P.av, true)}</div><h2>נכנסת, ${esc(P.nick)}!</h2><p>רואים את עצמך על המסך הגדול?</p></div>${out}`;
+  } else if(d.ph === 'cd'){
+    h = `<div class="center"><div class="spinner">${dreidel('נ')}</div><h2>מתכוננים…</h2><p>תסתכלו על המסך הגדול</p></div>`;
+  } else if(d.ph === 'pre'){
+    h = `<div class="center"><h2>שאלה ${d.qi + 1}</h2><div class="spinner">${dreidel('ה')}</div><p>מוכנים…</p></div>`;
+  } else if(d.ph === 'q'){
+    const answered = (P.my && P.my.g === d.gid && P.my.q === d.qi) || (me && me[7] === 1);
+    const left = () => Math.max(0, Math.ceil((P.deadline - Date.now())/1000));
+    if(answered || left() <= 0){
+      h = `<div class="center"><div class="spinner">${dreidel('ג')}</div><h2>${answered ? WAIT[d.qi % WAIT.length] : 'נגמר הזמן'}</h2></div>`;
+    } else {
+      const n = Math.min(4, Math.max(2, Number(d.n) || 4));
+      h = `<div class="pq"><span>${d.qi+1} מתוך ${d.nq}</span><span class="t" id="pLeft">${left()}</span></div>
+        <div class="pbtns">${Array.from({length:n}, (_,i) => `<button class="c${i}" type="button" data-c="${i}" aria-label="${CNAME[i]}">${shape(i)}</button>`).join('')}</div>`;
+      P.tmr = setInterval(() => { const l = left(); const el = $('pLeft'); if(el) el.textContent = l; if(l <= 0) phoneRender() }, 250);
+    }
+  } else if(d.ph === 'rev'){
+    const res = me ? me[5] : -1;
+    box.className = 'ph ' + (res === 1 ? 'good' : 'bad');
+    const head = res === 1 ? 'צדקת!' : res === 0 ? 'טעות' : 'נגמר הזמן';
+    const stk = res === 1 && me[6] >= 2 ? `<span class="streak">${FLAME}רצף תשובות ${me[6]}</span>` : '';
+    h = `<div class="center"><h2>${head}</h2>${res === 1 ? CHECK('bigicon') : CROSS('bigicon')}${stk}
+      <div class="ptsbox">+ ${res === 1 ? fmt(me[3] + me[4]) : 0}</div>${res === 1 && me[4] ? `<div>כולל בונוס רצף ${fmt(me[4])}</div>` : res !== 1 ? '<div>הרצף נשבר. בשאלה הבאה!</div>' : ''}
+      ${behind(me, d)}</div>`;
+  } else if(d.ph === 'sb'){
+    h = `<div class="center"><div class="place">את/ה במקום<b>${me ? me[2] : '–'}</b></div>${behind(me, d)}<p>תסתכלו על טבלת המובילים</p></div>`;
+  } else if(d.ph === 'end'){
+    const r = me ? me[2] : 0;
+    if(!P.podOk){
+      h = `<div class="center"><div class="spinner">${dreidel('פ')}</div><h2>תופים…</h2><p>מי עלה לפודיום?</p></div>`;
+    } else {
+      const msg = r === 1 ? THEME.winner : r === 2 ? 'מקום שני, כל הכבוד!' : r === 3 ? 'עלית לפודיום!' : 'כל הכבוד!';
+      h = `<div class="center"><div class="meav">${avatar(P.av, true)}</div><h2>${msg}</h2><div class="place">מקום<b>${r || '–'}</b>מתוך ${d.pl.length}</div></div>${out}`;
+    }
+  }
+  box.innerHTML = h + foot(me);
+  box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => answer(Number(b.dataset.c)));
+  setMenorah(litNow);
+  const o = $('pOut'); if(o) o.onclick = () => { leavePhone(); ls.del('hk-me'); show('v-home') };
+}
+function answer(c){
+  const d = P.st; if(!d || d.ph !== 'q' || !P.R) return;
+  P.my = {g:d.gid, q:d.qi, c};
+  P.R.presence({ans:P.my}).catch(()=>{});
+  play('pop'); phoneRender();
+}
+function leavePhone(){
+  clearInterval(P.tmr); clearTimeout(P.findT); clearTimeout(P.endT);
+  P.unsub.forEach(u => { try{ u() }catch(e){} }); P.unsub = [];
+  if(P.R){ if(P.R.leave) P.R.leave().catch(()=>{}); else P.R.presence({role:null, code:null, nick:null, ans:null}).catch(()=>{}) }
+  P.R = null; P.st = null; P.stage = ''; setConn(null);
+}
+
+$('goPlay').onclick = () => phoneCode('');
+
+/* ---------- start ---------- */
+drawMute(); setMenorah(0);
+const m = /^#join-(\d{4})$/.exec(location.hash || '');
+if(m) phoneCode(m[1]);
+}
+</script>
+</body>
+</html>
