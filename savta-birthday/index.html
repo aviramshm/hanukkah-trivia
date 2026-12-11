@@ -286,6 +286,9 @@ body.phone{background:var(--bg)}
 .avs button{background:#f0f3fa;border:3px solid transparent;border-radius:10px;padding:6px 2px 4px;min-height:0;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700;color:#41507a;box-shadow:none}
 .avs button .avt{width:100%;max-width:60px;height:auto}
 .avs button[aria-checked=true]{border-color:var(--blue);background:#e1ebff;color:#0c1f4d;transform:scale(1.05)}
+.avs button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.7)}
+.avs .tk{display:block;font-size:10px;color:#c0102c;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.avs .tk:empty{display:none}
 .jcard.wide{width:min(440px,100%)}
 .jcard .lbl{font-weight:800;font-size:20px;text-align:center}
 .meav .avt{width:140px;height:140px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
@@ -848,7 +851,7 @@ function onHostPeers(ch){
     let pl = H.players.get(nick);
     if(!pl){
       if(H.players.size >= 50){ H.rej.add(p.peer); continue }
-      pl = {nick, score:0, streak:0, peer:p.peer, ans:{}, last:null, online:true, av:0};
+      pl = {nick, score:0, streak:0, peer:p.peer, ans:{}, last:null, online:true, av:undefined, want:-1};
       H.players.set(nick, pl); added = true;
     } else if(pl.peer !== p.peer){
       const holder = ch.peers.find(q => q.peer === pl.peer);
@@ -857,7 +860,16 @@ function onHostPeers(ch){
       pl.peer = p.peer;
     }
     H.rej.delete(p.peer);
-    pl.av = avIdx(pr.av);
+    const want = avIdx(pr.av);
+    if(pl.want !== want){
+      pl.want = want;
+      const held = new Set([...H.players.values()].filter(o => o !== pl && o.av !== undefined).map(o => o.av));
+      if(!held.has(want)) pl.av = want;
+      else if(pl.av === undefined || held.has(pl.av)){
+        let free = -1; for(let i = 0; i < AVS.length; i++) if(!held.has(i)){ free = i; break }
+        pl.av = free >= 0 ? free : want;
+      }
+    }
     const a = pr.ans;
     if(H.ph === 'q' && a && typeof a === 'object' && a.g === H.gid && a.q === H.qi && !pl.ans[H.qi]){
       const n = H.qs[H.qi].a.length;
@@ -881,10 +893,11 @@ function broadcast(){
   if(!H.R || H.single) return;
   const rk = ranked();
   const pl = rk.map((p,i) => [p.nick, p.score, i+1, p.last ? p.last.pts : 0, p.last ? p.last.bonus : 0, p.last ? p.last.res : -1, p.streak, p.ans[H.qi] ? 1 : 0, p.av || 0]);
+  const tk = rk.map(p => [p.av || 0, p.nick]);
   const q = H.qs[H.qi];
   const left = H.ph === 'q' ? Math.max(0, Math.ceil((H.deadline - Date.now())/1000)) : 0;
   const st = {code:H.code, gid:H.gid, ph:H.ph, qi:H.qi, nq:H.qs.length, n: q ? q.a.length : 4, left,
-    cor: (H.ph === 'rev' || H.ph === 'sb') && q ? q.c : -1, pl, rej:[...H.rej], kick:[...H.kicked]};
+    cor: (H.ph === 'rev' || H.ph === 'sb') && q ? q.c : -1, pl, tk, rej:[...H.rej], kick:[...H.kicked]};
   H.R.emit('state', st).catch(e => {
     if(e && e.code === 'not_permitted' && H.perm){
       H.perm = false;
@@ -1105,22 +1118,33 @@ function phoneNick(err){
     <label class="lbl" for="jNick">מה השם שלך?</label>
     <input id="jNick" maxlength="16" value="${esc(n)}" placeholder="השם שיופיע על המסך">
     <div class="lbl" id="avLbl">איזו דמות תרצה להיות?</div>
-    <div class="avs" role="radiogroup" aria-labelledby="avLbl">${AVS.map((a,i) => `<button type="button" role="radio" data-av="${i}" aria-checked="${i === av}">${avatar(i)}<span>${esc(a.n)}</span></button>`).join('')}</div>
+    <div class="avs" role="radiogroup" aria-labelledby="avLbl">${AVS.map((a,i) => `<button type="button" role="radio" data-av="${i}" aria-checked="${i === av}">${avatar(i)}<span>${esc(a.n)}</span><small class="tk"></small></button>`).join('')}</div>
     <p class="err" id="nErr">${esc(err || '')}</p>
     <button class="dark big" type="submit">יאללה!</button>
     ${n ? '<p class="small" style="margin:0;text-align:center;color:#41507a">חוזרים עם אותו כינוי? הנקודות שלכם מחכות.</p>' : ''}
   </form>`;
   setMenorah(litNow);
-  box.querySelectorAll('[data-av]').forEach(b => b.onclick = () => {
-    av = Number(b.dataset.av); play('pop');
-    box.querySelectorAll('[data-av]').forEach(x => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
-  });
+  const pick = i => { av = i; box.querySelectorAll('[data-av]').forEach(x => x.setAttribute('aria-checked', Number(x.dataset.av) === i ? 'true' : 'false')) };
+  box.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { if(b.disabled) return; pick(Number(b.dataset.av)); play('pop') });
+  P.refreshTaken = () => {
+    const mine = cleanNick(($('jNick') || {}).value), owner = new Map();
+    const tk = P.st && Array.isArray(P.st.tk) ? P.st.tk : [];
+    tk.forEach(x => { if(Array.isArray(x) && x[1] !== mine) owner.set(x[0], x[1]) });
+    const allTaken = owner.size >= AVS.length;
+    box.querySelectorAll('[data-av]').forEach(b => {
+      const i = Number(b.dataset.av), who = allTaken ? null : owner.get(i);
+      b.disabled = !!who; b.querySelector('.tk').textContent = who ? 'תפוס: ' + who : '';
+    });
+    if(!allTaken && owner.has(av)){ for(let i = 0; i < AVS.length; i++) if(!owner.has(i)){ pick(i); break } }
+  };
+  $('jNick').addEventListener('input', () => P.refreshTaken());
+  P.refreshTaken();
   $('nf').onsubmit = e => {
     e.preventDefault();
     const nick = cleanNick($('jNick').value);
     if(!nick){ $('nErr').textContent = 'צריך לכתוב שם.'; return }
     if(P.st && Array.isArray(P.st.kick) && P.st.kick.includes(nick)){ $('nErr').textContent = 'הכינוי הזה הוצא מהמשחק. בחרו כינוי אחר.'; return }
-    P.nick = nick; P.av = av; P.stage = 'in';
+    P.nick = nick; P.av = av; P.swapped = false; P.stage = 'in';
     ls.set('hk-me', JSON.stringify({code:P.code, nick, av}));
     setConn(P.R);
     P.R.presence({role:'p', code:P.code, nick, av, tok:myTok, ans:null}).catch(()=>{});
@@ -1134,6 +1158,7 @@ function onState(msg){
   if(!d || typeof d !== 'object' || d.code !== P.code || !Array.isArray(d.pl)) return;
   const prev = P.st; P.st = d;
   if(P.stage === 'find'){ clearTimeout(P.findT); phoneNick(); return }
+  if(P.stage === 'nick' && P.refreshTaken){ P.refreshTaken(); return }
   if(P.stage !== 'in') return;
   if(Array.isArray(d.kick) && d.kick.includes(P.nick)){
     const c = P.code; ls.del('hk-me'); phoneCode(c, 'המנחה הוציא אותך מהמשחק. אפשר להיכנס שוב עם כינוי אחר.'); return;
@@ -1142,6 +1167,7 @@ function onState(msg){
     P.R.presence({role:null, nick:null, ans:null}).catch(()=>{});
     phoneNick('הכינוי הזה כבר בשימוש אצל מישהו אחר. בחרו כינוי אחר.'); return;
   }
+  { const mine = d.pl.find(x => x[0] === P.nick); if(mine && Number.isInteger(mine[8]) && mine[8] !== P.av){ P.swapped = true; P.av = avIdx(mine[8]); ls.set('hk-me', JSON.stringify({code:P.code, nick:P.nick, av:P.av})); if(d.ph === 'lobby') phoneRender() } }
   if(d.ph === 'q') P.deadline = Date.now() + (Number(d.left) || 0) * 1000;
   const changed = !prev || prev.ph !== d.ph || prev.qi !== d.qi || prev.gid !== d.gid;
   if(d.ph === 'rev'){
@@ -1170,7 +1196,7 @@ function phoneRender(){
   const out = `<button class="ghost" type="button" id="pOut" style="align-self:center">יציאה מהמשחק</button>`;
   let h = '';
   if(!d || d.ph === 'lobby'){
-    h = `<div class="center"><div class="meav">${avatar(P.av, true)}</div><h2>נכנסת, ${esc(P.nick)}!</h2><p>רואים את עצמך על המסך הגדול?</p></div>${out}`;
+    h = `<div class="center"><div class="meav">${avatar(P.av, true)}</div><h2>נכנסת, ${esc(P.nick)}!</h2>${P.swapped ? `<p>מישהו תפס את הדמות שבחרת רגע לפניך, אז קיבלת: ${esc(AVS[avIdx(P.av)].n)}</p>` : ''}<p>רואים את עצמך על המסך הגדול?</p></div>${out}`;
   } else if(d.ph === 'cd'){
     h = `<div class="center"><div class="spinner">${dreidel('נ')}</div><h2>מתכוננים…</h2><p>תסתכלו על המסך הגדול</p></div>`;
   } else if(d.ph === 'pre'){
