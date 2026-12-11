@@ -52,6 +52,7 @@ body.phone .top h1{font-size:18px}
   <h1>טריוויה: יום הולדת לסבתא</h1>
   <div class="tools">
     <span id="conn" class="small" hidden></span>
+    <button class="ghost mute" id="fsBtn" type="button" hidden>מסך מלא</button>
     <button class="ghost mute" id="muteBtn" type="button" aria-pressed="false"></button>
   </div>
 </header>
@@ -296,6 +297,29 @@ body.phone{background:var(--bg)}
 .pfoot .sc{background:#1d1d1d;color:#fff;border-radius:6px;padding:2px 12px;font-variant-numeric:tabular-nums}
 </style>
 <main id="v-phone" class="ph" hidden></main>
+<style>
+@media (orientation:landscape) and (max-height:520px){
+  .top{padding:4px 12px}.top h1{font-size:18px}.mute{padding:4px 10px;min-height:36px;font-size:13px}
+  .wrap{padding:2px 12px 40px}
+  .qtext{font-size:clamp(18px,4.2vh,26px);padding:8px 14px;margin:2px 0 8px}
+  .qmid{min-height:0;margin-bottom:8px;grid-template-columns:auto 1fr auto}.qmid .media{display:none}
+  .qmid.rev{grid-template-columns:1fr}
+  .timer{width:58px;font-size:28px;box-shadow:0 3px 0 #8a5f0c}.stat{font-size:13px}.stat b{font-size:30px}
+  .tiles{gap:6px}.tile{min-height:0;padding:8px 12px;font-size:clamp(15px,4.4vh,20px);gap:10px}.tile .shp{width:24px}.tile .ok{width:24px}
+  .rtop{margin:0 0 4px}.rtop button{min-height:36px;padding:6px 14px}
+  .bars{height:30vh}.bcol .lab{font-size:16px;padding:3px}.bcol .lab .shp,.bcol .lab .ok{width:16px;height:16px}
+  .foot{padding:3px 12px;font-size:13px}
+  .pinbar .code{font-size:46px}.pinbar .how{font-size:14px;padding:8px 14px}.pinbar .pinbox{padding:4px 16px}
+  #qr img,#qr canvas{width:92px;height:92px}#qr{padding:6px}
+  .lstage{margin:8px 0}.lstage .menorah{width:min(240px,40vw)}.start{font-size:18px;padding:8px 20px}.cnt{font-size:16px;padding:6px 12px}
+  .chips li button{font-size:16px;padding:4px 8px}.chips li button .avt{width:40px}.lopts{margin-top:8px}
+  .pre{min-height:calc(100dvh - 90px);gap:12px}.pre h2{font-size:clamp(22px,6vh,34px);padding:12px 18px}.pre .qn{font-size:14px}
+  .cd{min-height:calc(100dvh - 50px);gap:10px}.cdn{width:120px;font-size:70px}.cd h2{font-size:26px}
+  .sbhead{margin-bottom:6px}.sbhead h2{font-size:22px;padding:6px 18px}.sbl{gap:6px}.sbl li{padding:6px 14px;font-size:18px}.sbl .avt{width:30px;height:30px}
+  .end{min-height:calc(100dvh - 50px);gap:4px}.end h2{font-size:26px}.end .menorah{width:min(200px,36vw)}
+  .podium{min-height:0}.p1 .blk{height:90px}.p2 .blk{height:66px}.p3 .blk{height:48px}.pod .blk{font-size:30px;padding-top:4px}.pod .avt{width:46px}.pod .who{font-size:16px}
+}
+</style>
 
 <style>
 .ovl{position:fixed;inset:0;background:rgba(3,8,24,.9);z-index:50;overflow:auto;padding:20px max(3vw,12px)}
@@ -1254,6 +1278,24 @@ $('goPlay').onclick = () => phoneCode('');
 
 /* ---------- start ---------- */
 drawMute(); setMenorah(0);
+{
+  const fb = $('fsBtn'), de = document.documentElement;
+  const can = document.fullscreenEnabled && de.requestFullscreen;
+  const sync = () => { fb.textContent = document.fullscreenElement ? 'יציאה ממסך מלא' : 'מסך מלא' };
+  if(can){
+    fb.onclick = async () => {
+      try{
+        if(document.fullscreenElement) await document.exitFullscreen();
+        else { await de.requestFullscreen({navigationUI:'hide'}); try{ await screen.orientation.lock('landscape') }catch(e){} }
+      }catch(e){}
+      sync();
+    };
+    document.addEventListener('fullscreenchange', sync);
+  }
+  const showFs = () => { const h = !can || !['v-lobby','v-cd','v-pre','v-q','v-rev','v-sb','v-end'].some(v => !$(v).hidden); if(fb.hidden !== h) fb.hidden = h };
+  const mo = new MutationObserver(showFs); ['v-home','v-lobby','v-cd','v-pre','v-q','v-rev','v-sb','v-end','v-phone'].forEach(v => mo.observe($(v), {attributes:true, attributeFilter:['hidden']}));
+  showFs();
+}
 const m = /^#join-(\d{4})$/.exec(location.hash || '');
 if(m) phoneCode(m[1]);
 }
